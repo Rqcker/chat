@@ -1,4 +1,4 @@
-# CHAT — implementation notes
+# CHAT: implementation notes
 
 Implementation notes for the CHAT reference implementation (ECCV 2026). The
 default configuration follows the paper's method; the table below records each
@@ -29,7 +29,7 @@ written. The table records how the implementation resolves each of the rest.
 | TF, SFBG and RFBG jointly optimised end to end | trained separately; no joint stage | on |
 | RFBG conditions on the partner's audio and emotion | audio and emotion inputs implemented; the released weight conditions on the partner's visual window | visual window |
 | IAR latent `z = TFM-C + TFM-E` conditions the synthesiser | implemented and unit-tested; not called by the default pipeline | available |
-| Speech features concatenated with emotion and injected into TF | not applicable: Hallo2 takes speech only | — |
+| Speech features concatenated with emotion and injected into TF | not applicable: Hallo2 takes speech only | none |
 | ID-txt converted to a synthetic face image | implemented (`x1_faces.py --script`); the default path uses an HDTF frame | available |
 | IFBR order SFBG → RFBG → TCR | RFBG → SFBG → TCR | SFBG off by default |
 | TCR with W = 10 over 100-frame segments | W = 4 over 16-frame segments | on |
@@ -74,6 +74,8 @@ python3 scripts/x1_text.py --prompt "..." --out x1_out \
 | SFBG architecture: RFBG's block in place of Hallo3's | not a flag | always |
 | Emotion-matched reference cloning | `--emo-ref-dir` | `None`, off |
 | Per-class text-to-speech routing | `--emo-route` | off |
+| Back-channel spans its own audio instead of 0.5 s | `--iw-span audio` (`x1_tts.py`) | `fixed`, off |
+| bfloat16 autocast for RFBG sampling | `--bf16` (`x1_refine.py`) | off |
 | Lip-sync post-processing (LatentSync-1.6) | external; no runner ships here | not applied |
 
 Two of these need care:

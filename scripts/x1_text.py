@@ -2,7 +2,7 @@
 
 Runs TDG (LLM dialogue + identities) and the deterministic+LLM parts of IAR
 (organise units, sample interactive words, refine text/emotion/sound environment).
-Timestamps are NOT assigned here — they need real unit durations, which the TTS
+Timestamps are NOT assigned here - they need real unit durations, which the TTS
 step measures and back-fills.
 
 Usage (needs the provider key in the env, e.g. DEEPSEEK_API_KEY):

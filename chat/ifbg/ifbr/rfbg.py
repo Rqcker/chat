@@ -14,20 +14,20 @@ Conditioning (paper Eq.):
     The union is realised as the CONCATENATION of the selected scales' token
     sequences; per sample, unselected scales are removed with a key-padding mask.
   - Every latent frame cross-attends to the WHOLE condition window (all partner
-    frames, all selected scales) — the partner window length F_p is independent of
+    frames, all selected scales) - the partner window length F_p is independent of
     the target segment length F_x. Condition tokens carry 2D spatial + temporal
     position codes; `cond_spatial_pool` / `cond_temporal_stride` bound the memory.
   - The partner audio a_n^j and emotion e_n^j condition a DEDICATED cross-attention
     in every block (separate stream, so they are not diluted by the visual tokens),
     at all denoising steps in both training and sampling. When training WITHOUT
     audio/emotion the aux parameters receive no gradient (DDP: set
-    find_unused_parameters=True, or always provide aux — the CHAT pipeline does).
+    find_unused_parameters=True, or always provide aux - the CHAT pipeline does).
 
 Attention is SPATIO-TEMPORALLY FACTORISED (spatial per-frame + temporal
 per-position), because global self-attention over F*H*W latent tokens OOMs at the
 real SD1.5 latent resolution (64x64 -> 4096 tokens/frame; measured on a 16GB card
 even F=2 fails). All nn.MultiheadAttention calls pass need_weights=False (the
-default True materialises the NxN matrix and bypasses fused SDPA — 8x VRAM).
+default True materialises the NxN matrix and bypasses fused SDPA - 8x VRAM).
 
 Sampling: the module supports both full generation from noise (strength >= 1.0) and
 SDEdit-style refinement (strength < 1.0 renoises the init segment). The paper uses
@@ -214,7 +214,7 @@ class QKNormCrossAttention(nn.Module):
     def graft_from_mha_state(self, in_proj_weight, in_proj_bias, out_w, out_b):
         """Copy an nn.MultiheadAttention's packed QKV projection into the split
         q/k/v projections (+ out_proj). Leaves q_scale/k_scale at their current
-        value — call `set_magnitude_scales` afterwards to make the graft identity."""
+        value - call `set_magnitude_scales` afterwards to make the graft identity."""
         D = self.embed_dim
         self.q_proj.weight.copy_(in_proj_weight[0:D]); self.q_proj.bias.copy_(in_proj_bias[0:D])
         self.k_proj.weight.copy_(in_proj_weight[D:2 * D]); self.k_proj.bias.copy_(in_proj_bias[D:2 * D])

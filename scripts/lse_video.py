@@ -117,7 +117,7 @@ def main():
     ap.add_argument("--crop", choices=["none", "s3fd"], default="s3fd",
                     help="s3fd = detect the face (S3FD, median box over sampled frames, "
                          "static-camera assumption) and crop a LatentSync-style face square "
-                         "before the 224 resize — the standard LSE protocol; 'none' keeps "
+                         "before the 224 resize - the standard LSE protocol; 'none' keeps "
                          "the legacy whole-frame resize. Default is s3fd, matching the crop "
                          "geometry of LatentSync (eval/syncnet_detect.py:180,191-204), which "
                          "the paper cites for LSE. Adopted 2026-08-10: LSE-D "
@@ -227,7 +227,7 @@ def main():
         # citation (li2024latentsync), i.e. the standard audio-video feature distance at the
         # best offset, which is what this script computes as the headline LSE-D. An
         # alternative reading of the name describes LSE-D as "the average L2 distance
-        # between consecutive lip feature vectors" — a temporal-consistency measure, a
+        # between consecutive lip feature vectors" - a temporal-consistency measure, a
         # different quantity. This flag captures SyncNet's visual embeddings and reports
         # every reasonable reading of that wording so the question can be settled by scale
         # rather
@@ -289,7 +289,7 @@ def main():
             os.makedirs(opt.tmp_dir, exist_ok=True)
             try:
                 offset, conf, dists = s.evaluate(opt, videofile=src)
-            except Exception as exc:  # noqa: BLE001 — one bad segment must not kill the video
+            except Exception as exc:  # noqa: BLE001 - one bad segment must not kill the video
                 print(f"  segment {k} failed ({exc}); skipped")
                 continue
             rows.append(np.asarray(dists))

@@ -81,7 +81,7 @@ def main() -> None:
             torch.save(lat, dst + ".tmp")
             os.replace(dst + ".tmp", dst)  # atomic: resume never sees partial files
             done += 1
-        except Exception as exc:  # noqa: BLE001 — one corrupt clip must not kill the run
+        except Exception as exc:  # noqa: BLE001 - one corrupt clip must not kill the run
             failed += 1
             print(f"  FAIL {stem}: {exc}", flush=True)
         if (idx + 1) % 100 == 0:

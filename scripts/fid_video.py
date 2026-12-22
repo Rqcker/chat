@@ -108,7 +108,7 @@ def main() -> None:
             print(f"  dropped: {p}")
     if feats.shape[0] < 2048:
         print(f"WARNING: only {feats.shape[0]} generated frames (<2048-d); "
-              "FID is biased — use >=10k frames for a reportable number")
+              "FID is biased - use >=10k frames for a reportable number")
 
     mu_g = feats.mean(axis=0)
     cov_g = np.cov(feats, rowvar=False)

@@ -1,4 +1,4 @@
-"""Emotion accuracy of generated speech (paper ablation Table 3, target 78.4%, higher better).
+"""Emotion accuracy of generated speech (paper ablation Table 3, higher is better).
 
 Runs a pretrained SpeechBrain emotion classifier (wav2vec2 / IEMOCAP, the same
 family the paper cites, ravanelli2021speechbrain) on each generated audio clip and

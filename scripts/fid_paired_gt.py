@@ -7,7 +7,7 @@ truth of the very clips being evaluated, so identity coverage, background and fr
 by construction. SadTalker is the one fully specified protocol in the literature: "the 346
 videos' first 8-second video (around 70k frames in total)", FOMM face crop.
 
-This script builds that reference for our eval set. Every identity in eval_set2 came from a
+This script builds that reference for our evaluation set. Every identity in it came from a
 real HDTF clip, and `x1_faces.py` logged which one ("HDTF identities: <i>.mp4, <j>.mp4").
 So the paired ground truth is recoverable exactly: for each generated side, take its own
 source HDTF clip, put it through the same reframe and the same Inception extractor, and
@@ -24,12 +24,12 @@ The result is a second protocol, reported alongside the disjoint-reference one.
 
 Run in the `video` conda env:
 
-  python scripts/fid_paired_gt.py manifest --eval-dir eval_set2 --logs-dir eval_set2/logs \
+  python scripts/fid_paired_gt.py manifest --eval-dir <eval_dir> --logs-dir <eval_dir>/logs \
       --clips-dir hdtf/clips_extracted/clips --out paired_gt_manifest.json
   python scripts/fid_paired_gt.py build --manifest paired_gt_manifest.json \
       --out fid_ref_heldout.npz
   python scripts/fid_paired_gt.py score --ref fid_ref_heldout.npz \
-      --eval-dir eval_set2 --stem video_refined
+      --eval-dir <eval_dir> --stem video_refined
 
 Two references are possible and they are not interchangeable. The held-out reference,
 built from footage of the same speakers that the pipeline never saw, is the default.
@@ -524,10 +524,10 @@ def main() -> None:
     s = sub.add_parser("score", help="score generated video against the paired reference")
     s.add_argument("--ref", required=True)
     s.add_argument("--eval-dir", default=None,
-                   help="eval_set2-style tree; scored via --stem. Ignored when --videos is given")
+                   help="directory with one folder per clip; scored via --stem. Ignored when --videos is given")
     s.add_argument("--videos", nargs="+", default=None,
                    help="explicit mp4s or directories, walked recursively. Use for archived "
-                        "sets whose layout is not eval_set2's")
+                        "sets with a different layout")
     s.add_argument("--label", default=None, help="free-text tag recorded in the out-json")
     s.add_argument("--stem", default="video_refined")
     s.add_argument("--frames-per-video", type=int, default=0, help="0 = every frame")

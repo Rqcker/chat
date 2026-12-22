@@ -28,7 +28,7 @@ def video_clips(path, clip_len, size, max_clips, reframe_root=None):
     """Decode an mp4 into non-overlapping clips -> (n, clip_len, size, size, 3) uint8.
 
     reframe_root: if set, apply the identity-framing transform (reframe_utils) to the
-    selected clips' frames before the resize — one detection per video so the transform
+    selected clips' frames before the resize - one detection per video so the transform
     is temporally stable. Clip selection happens BEFORE the (expensive) transform.
     """
     import av
@@ -123,7 +123,7 @@ def main():
     print(f"\nreference clips={real.shape[0]}  generated clips={gen.shape[0]}")
     print(f"FVD = {score:.2f}  (lower is better)")
     if gen.shape[0] < 64:
-        print("NOTE: <64 clips — FVD is high-variance at this N; scale up for a reportable number")
+        print("NOTE: <64 clips - FVD is high-variance at this N; scale up for a reportable number")
 
 
 if __name__ == "__main__":

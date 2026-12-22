@@ -44,7 +44,7 @@ Siyang Song<sup>8,&dagger;</sup>
 [![Project Page](https://img.shields.io/badge/Project-Page-1a73e8.svg)](https://junhaosong.com/chat/)
 [![Video](https://img.shields.io/badge/YouTube-Video-ff0000.svg)](https://youtu.be/9C436tP0OEA)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v1.0.0-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.0.0)
+[![Version](https://img.shields.io/badge/release-v1.1.0-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.1.0)
 
 </div>
 
@@ -60,7 +60,7 @@ Siyang Song<sup>8,&dagger;</sup>
   <sub>Preview samples from CHAT-AVD, each generated from one text prompt. Watch them with sound on the <a href="https://junhaosong.com/chat/#results">project page</a>.</sub>
 </p>
 
-## 📖 Introduction
+## Introduction
 
 Collecting dyadic interactive audio-visual dialogue (DIAD) data is slow, expensive
 and ethically sensitive, which is why public corpora stay small and
@@ -73,7 +73,7 @@ cadence. [`DOCS.md`](DOCS.md) covers the implementation choices behind each modu
 how they relate to the paper's description, and the evaluation protocol.
 [`CHANGELOG.md`](CHANGELOG.md) records what every version changes.
 
-## 🏗️ Framework
+## Framework
 
 <p align="center">
   <img src="assets/framework.png" width="100%">
@@ -86,7 +86,7 @@ per-sentence emotion, prosody and interactive back-channels. **IFBG** renders bo
 faces, and **IFBR** refines them: RFBG conditions each speaker's window on the
 partner's, SFBG fills silent segments, and TCR blends segment boundaries.
 
-## ⚙️ Installation
+## Installation
 
 Three environments, because their dependencies conflict. Versions are the ones the
 reported numbers were measured under.
@@ -101,7 +101,7 @@ Install a `torch` wheel matching your CUDA version rather than taking the pin
 literally. Third-party checkouts (Hallo2, Arc2Face, XTTS-v2) are not pip
 dependencies; see [`DOCS.md`](DOCS.md#third-party-components).
 
-## 🚀 Quick start
+## Quick start
 
 ```bash
 export CHAT_ASSETS=/path/to/third-party-checkouts-and-data
@@ -125,21 +125,21 @@ redistributed here. Without it, run stage 3 as
 `python scripts/x1_faces.py --script script.json` with no `--hdtf-dir`, which is
 the paper's generated-descriptor path.
 
-## 🧩 Released weights
+## Released weights
 
 | File | What it is |
 |---|---|
 | `checkpoints/rfbg_qknorm_ft_030500.pt` | RFBG: HDTF cold start, then a dyadic fine-tune on NoXI |
 | `checkpoints/sfbg_pre_020000.pt` | SFBG: 20k-step HDTF cold start |
 
-Both are refinement blocks — four-layer, 128-wide transformers over 4-channel
-SD1.5 VAE latents — not generators. The generator is Hallo2, which is frozen,
+Both are refinement blocks (four-layer, 128-wide transformers over 4-channel
+SD1.5 VAE latents), not generators. The generator is Hallo2, which is frozen,
 installed separately and not redistributed here. Each checkpoint stores its own
 config, so the architecture is read from the file rather than assumed. Provenance,
 integrity hashes and training scale are in
 [`checkpoints/README.md`](checkpoints/README.md).
 
-## ⚖️ Responsible use
+## Responsible use
 
 CHAT exists to reduce reliance on real dyadic recordings, which the paper
 describes as costly and ethically sensitive to collect. Use it that way.
@@ -159,7 +159,7 @@ paper's own synthetic-identity path, run `x1_faces.py --script` without
 
 CHAT-AVD-50k is being prepared for release, pending compliance and ethics review.
 
-## 📄 Licence
+## Licence
 
 The code in this repository is MIT (see [`LICENSE`](LICENSE)).
 
@@ -171,7 +171,7 @@ from their own sources under their own licences and are not redistributed here;
 Stable Diffusion 1.5 carries CreativeML OpenRAIL-M use restrictions, and XTTS-v2
 carries the Coqui Public Model Licence, which you must read and accept yourself.
 
-## 📝 Citation
+## Citation
 
 ```bibtex
 @inproceedings{song2026chat,

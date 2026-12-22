@@ -117,7 +117,7 @@ def main() -> None:
                     apply_reframe((f.transpose(1, 2, 0) * 255).astype(np.uint8), params)
                     for f in frames
                 ]).astype(np.float32).transpose(0, 3, 1, 2) / 255.0
-        except Exception as exc:  # noqa: BLE001 — a corrupt clip must not kill a long build
+        except Exception as exc:  # noqa: BLE001 - a corrupt clip must not kill a long build
             failed.append({"file": os.path.relpath(path, args.clips), "error": str(exc)})
             continue
         feats.append(ext.features(frames))

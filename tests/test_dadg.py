@@ -149,5 +149,25 @@ def _run():
     return failures
 
 
+def test_timeline_iw_durations_override_per_turn():
+    script = make_script(4)
+    units_i, units_j = build_audio_units(script, ["hmm", None, "okay", None])
+    total = assign_timeline(units_i, units_j, [1.0, 2.0, 3.0, 4.0], iw_duration=0.5,
+                            iw_durations={1: 0.8, 3: 5.0})
+    assert total == 10.0
+    # turn 1: 0.8 s centred in a 1 s slot; turn 3: capped at the 3 s slot
+    assert abs(units_j[0].timespan.start - 0.1) < 1e-9 and abs(units_j[0].timespan.end - 0.9) < 1e-9
+    assert (units_j[2].timespan.start, units_j[2].timespan.end) == (3.0, 6.0)
+
+
+def test_timeline_without_iw_durations_unchanged():
+    script = make_script(4)
+    a_i, a_j = build_audio_units(script, ["hmm", None, "okay", None])
+    b_i, b_j = build_audio_units(script, ["hmm", None, "okay", None])
+    assign_timeline(a_i, a_j, [1.0, 2.0, 3.0, 4.0], iw_duration=0.5)
+    assign_timeline(b_i, b_j, [1.0, 2.0, 3.0, 4.0], iw_duration=0.5, iw_durations=None)
+    assert [u.timespan for u in a_i + a_j] == [u.timespan for u in b_i + b_j]
+
+
 if __name__ == "__main__":
     sys.exit(1 if _run() else 0)

@@ -6,7 +6,7 @@ Identity sources, in order of preference:
                    the identity portrait (photorealism guaranteed). With
                    --generate, the frame's ArcFace embedding drives Arc2Face
                    instead (paper's synthetic-identity path; best-of-N with an
-                   anim + CLIP semantic gate — its quality gate is still maturing,
+                   anim + CLIP semantic gate - its quality gate is still maturing,
                    four artefact modes seen: sketch, laughing, statue, sunglasses).
   --script         paper path: TDG ID-txt -> SD1.5 txt2img reference -> ArcFace
                    emb -> Arc2Face portrait.

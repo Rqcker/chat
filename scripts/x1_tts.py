@@ -54,6 +54,18 @@ from chat.dadg.iar.timeline import assign_timeline  # noqa: E402
 from chat.schema import AudioUnit, Emotion, Prosody  # noqa: E402
 
 SR = 16000  # Hallo2's expected input rate
+
+
+def trim_bounds(wav: np.ndarray, sr: int = SR, rel: float = 0.02, pad_s: float = 0.03) -> tuple[int, int]:
+    """[a, b) sample bounds of `wav` without leading and trailing silence: samples below
+    `rel` of the peak count as silence, and `pad_s` is kept on each side. An all-silent
+    wav keeps its full length."""
+    x = np.abs(np.asarray(wav, dtype=np.float32))
+    if x.size == 0 or float(x.max()) <= 0.0:
+        return 0, int(x.size)
+    on = np.flatnonzero(x >= rel * float(x.max()))
+    pad = int(pad_s * sr)
+    return max(0, int(on[0]) - pad), min(int(x.size), int(on[-1]) + 1 + pad)
 # Emotion routing is an optional extra that needs a separate checkout of
 # F5-TTS-Emotional-CFG and its own environment. Nothing on the default path touches
 # any of this. Point CHAT_F5EMO_REPO (or --emo-route-repo) at the checkout; the
@@ -138,6 +150,10 @@ def main() -> None:
     ap.add_argument("--voice-i", required=True)
     ap.add_argument("--voice-j", required=True)
     ap.add_argument("--iw-gain", type=float, default=0.6, help="back-channel loudness factor")
+    ap.add_argument("--iw-span", choices=("fixed", "audio"), default="fixed",
+                    help="fixed: each back-channel spans 0.5 s (paper default). audio (not in "
+                         "the paper): trim its leading and trailing silence and let it span "
+                         "its own audio, so the listener's speaking stretch matches the sound")
     ap.add_argument("--emo-ref-dir", default=None,
                     help="opt-in: dir with ref_{neutral,happy,angry,sad}.wav for "
                          "emotion-matched voice cloning; requires --emo-map")
@@ -338,7 +354,21 @@ def main() -> None:
         active = units_i[k] if units_i[k].kind == "sentence" else units_j[k]
         pauses = float(active.emotion.prosody.pauses) if active.emotion else 0.0
         gaps.append(0.15 + 0.35 * float(np.clip(pauses, 0.0, 1.0)))
-    total = assign_timeline(units_i, units_j, turn_durations, iw_duration=0.5, turn_gaps=gaps)
+    iw_durations = None
+    if args.iw_span == "audio":
+        iw_durations = {}
+        for units in (units_i, units_j):
+            for u in units:
+                if u.kind != "interactive_word" or id(u) not in audio:
+                    continue
+                a, b = trim_bounds(audio[id(u)])
+                audio[id(u)] = audio[id(u)][a:b]
+                if id(u) in audio24:
+                    audio24[id(u)] = audio24[id(u)][a * 3 // 2:b * 3 // 2]
+                iw_durations[u.turn] = (b - a) / SR
+        print("back-channel spans from audio:", {t: round(v, 2) for t, v in iw_durations.items()})
+    total = assign_timeline(units_i, units_j, turn_durations, iw_duration=0.5, turn_gaps=gaps,
+                            iw_durations=iw_durations)
     print(f"timeline total: {total:.2f}s over {n_turns} turns (gaps {['%.2f' % g for g in gaps[:-1]]})")
 
     # lay out per-speaker tracks: 16 kHz (drives Hallo2) and native 24 kHz (final mix)

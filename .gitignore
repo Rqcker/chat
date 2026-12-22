@@ -8,8 +8,6 @@ __pycache__/
 
 # OS and tool cruft
 .DS_Store
-.firecrawl/
-.claude/
 
 # Maintenance leftovers
 *.bak

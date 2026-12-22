@@ -2,7 +2,7 @@
 
 SilentDiff generates the silent segment between two talking segments (paper Sec.
 4.3). Cold-start proxy on HDTF (no listener footage): sample a contiguous
-[prev | target | next] triple from one clip —
+[prev | target | next] triple from one clip -
   x0    = the middle window (generation target)
   prev  = the window before it, next = the window after it (conditioning)
   identity = another frame latent of the SAME video
@@ -49,7 +49,7 @@ class TripleWindows(torch.utils.data.Dataset):
     def __getitem__(self, idx: int):
         lat = torch.load(self.files[idx], map_location="cpu", weights_only=True)
         if not isinstance(lat, torch.Tensor):
-            raise ValueError(f"{self.files[idx]}: not a latent tensor (got {type(lat).__name__}) — keep checkpoints out of the data dir")
+            raise ValueError(f"{self.files[idx]}: not a latent tensor (got {type(lat).__name__}) - keep checkpoints out of the data dir")
         lat = lat.float()
         need = self.frames + 2 * self.ctx
         if lat.shape[0] < need:

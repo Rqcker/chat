@@ -1,4 +1,4 @@
-"""X1 step: IFBR refinement — apply a trained RFBG to the Hallo2 talking heads.
+"""X1 step: IFBR refinement - apply a trained RFBG to the Hallo2 talking heads.
 
 Per speaker: video -> SD1.5-VAE latents -> 16-frame segments -> each segment
 refined by RFBG conditioned on the PARTNER's 3-segment window (k-1:k+1, paper
@@ -111,7 +111,7 @@ def apply_sfbg(refined_segs, sfbg_model, identity, silent_mask, frames=16,
     refined_segs: list of (frames, 4, h, w) tensors (RFBG output, one per segment).
     sfbg_model: loaded SFBG.
     identity: (4, h, w) identity latent.
-    silent_mask: boolean (n_seg,) — which segments are silent.
+    silent_mask: boolean (n_seg,) - which segments are silent.
     strength: <1.0 anchors generation on the RFBG output for that segment (SDEdit,
         the way RFBG itself is run); 1.0 generates from pure noise.
 
@@ -162,7 +162,7 @@ def apply_sfbg(refined_segs, sfbg_model, identity, silent_mask, frames=16,
             elif next_idx is not None:
                 prev_ctx = _ctx_from_seg(next_idx, +1).unsqueeze(0).to(dev)  # fallback
             else:
-                # No talking segments at all — skip SFBG, keep RFBG output
+                # No talking segments at all - skip SFBG, keep RFBG output
                 continue
 
             if next_idx is not None:
@@ -182,7 +182,7 @@ def apply_sfbg(refined_segs, sfbg_model, identity, silent_mask, frames=16,
 def refine_latents(model, lat_s, lat_p, identity, frames: int = 16,
                    strength: float = 0.5, tcr_window: int = 4, guidance: float = 1.0,
                    sfbg_model=None, audio_path=None, sfbg_ctx_frames: int = 8,
-                   sfbg_strength: float = 0.3):
+                   sfbg_strength: float = 0.3, bf16: bool = False):
     """Segment-wise RFBG refinement of one speaker's latent video.
 
     lat_s, lat_p: (F, 4, h, w) latents of the speaker and the partner.
@@ -191,8 +191,10 @@ def refine_latents(model, lat_s, lat_p, identity, frames: int = 16,
     guidance>1 = classifier-free guidance on the partner conditioning.
     sfbg_model + audio_path: if both provided, silent segments are replaced by
     SFBG-generated listening-face latents after RFBG and before TCR (release order;
-    the paper generates silent segments with SFBG before RFBG refines them — see
+    the paper generates silent segments with SFBG before RFBG refines them - see
     DOCS.md).
+    bf16=True runs the RFBG sampling loop under bfloat16 autocast on CUDA (opt-in,
+    default fp32; SFBG and TCR are unaffected).
     """
     import torch
 
@@ -220,7 +222,8 @@ def refine_latents(model, lat_s, lat_p, identity, frames: int = 16,
     dev = next(model.parameters()).device
     identity = identity.unsqueeze(0).to(dev)
     refined = []
-    with torch.no_grad():
+    use_bf16 = bool(bf16) and dev.type == "cuda"
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
         for k in range(n_seg):
             init = lat_s[k * frames : (k + 1) * frames].unsqueeze(0).to(dev)
             lo = max(0, (k - 1) * frames)
@@ -295,6 +298,9 @@ def main() -> None:
                          "noise with torch.randn, so without this two runs of the same command "
                          "produce different video. Set it to make a run reproducible; leave it "
                          "unset for the previous non-deterministic behaviour.")
+    ap.add_argument("--bf16", action="store_true",
+                    help="run RFBG sampling under bfloat16 autocast (CUDA only; off by default). "
+                         "Faster on recent GPUs; output is not bit-identical to fp32.")
     args = ap.parse_args()
 
     if args.seed is not None:
@@ -348,7 +354,7 @@ def main() -> None:
                                  sfbg_model=sfbg_model,
                                  audio_path=os.path.join(out_dir, f"track_{side}.wav"),
                                  sfbg_ctx_frames=args.sfbg_ctx_frames,
-                                 sfbg_strength=args.sfbg_strength)
+                                 sfbg_strength=args.sfbg_strength, bf16=args.bf16)
         pixels = decode_video(vae, refined).float().cpu()
         # write mp4 (video only; compose re-muxes audio)
         import av as _av

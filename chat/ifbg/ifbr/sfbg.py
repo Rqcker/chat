@@ -10,12 +10,12 @@ The paper states SilentDiff "inherits the Hallo3 architecture" without giving th
 conditioning details, so the following design choices are ours (documented for the
 reproduction):
   - SilentDiff is a conditional video diffusion (epsilon-prediction) that reuses
-    the RFBG spatio-temporally factorised block (`rfbg.STBlock`) and schedule —
+    the RFBG spatio-temporally factorised block (`rfbg.STBlock`) and schedule -
     global self-attention over F*H*W latent tokens OOMs at real resolution.
   - The two neighbour segments and the identity image are tokenised with distinct
     learnable role embeddings (prev / next / identity) plus 2D spatial and
     per-frame temporal position codes (so frame ORDER is visible: the prev tail /
-    next head — what boundary continuity actually needs — are identifiable).
+    next head - what boundary continuity actually needs - are identifiable).
     Neighbour frames are spatially pooled (``ctx_pool``); identity keeps full
     resolution.
 It is shape-verified on CPU; end-to-end training needs a CUDA machine.

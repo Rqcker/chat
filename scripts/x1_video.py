@@ -141,6 +141,10 @@ def main() -> None:
             [sys.executable, "scripts/inference_long.py", "--config", cfg_path],
             cwd=args.hallo2, text=True, capture_output=True,
         )
+        # Keep Hallo2's complete output next to the run; only the tail goes to stdout.
+        with open(os.path.join(out, f"hallo2_{side}.full.log"), "w", encoding="utf-8") as f:
+            f.write(proc.stdout)
+            f.write(proc.stderr)
         tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-12:])
         print(tail)
         if proc.returncode != 0:

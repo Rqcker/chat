@@ -3,17 +3,17 @@
 The paper trains SFBG/RFBG end-to-end on CHAT-AVD-50k; that dataset is produced BY
 the pipeline, so we cold-start with self-supervised pre-training on HDTF:
   x0       = a 16-frame latent window of a real talking face (the refinement target)
-  init     = x0 + Gaussian corruption (sigma ~ U[0.05, 0.3]) — teaches "refine an
+  init     = x0 + Gaussian corruption (sigma ~ U[0.05, 0.3]) - teaches "refine an
              imperfect initial segment" (the SDEdit-style role of \bar v)
   partner  = a window from a DIFFERENT video (pseudo-partner: activates the
              multi-scale conditioning pathway; true responsiveness needs dyadic
              data, wired in the CHAT-AVD stage)
   identity = another frame latent of the SAME video
   audio/emotion = optional (None in stage 1; the aux stream then gets no gradient,
-             which is fine for single-GPU pre-training — no DDP here)
+             which is fine for single-GPU pre-training - no DDP here)
 
 Data: directory of .pt latent files, each (F_total, 4, 64, 64) fp16/fp32 (SD1.5-VAE,
-x0.18215 scaled), one per clip — OR mp4 clips encoded on the fly via chat.ifbg.bridge
+x0.18215 scaled), one per clip - OR mp4 clips encoded on the fly via chat.ifbg.bridge
 (slow path). Run in the `video` conda env:
 
   python scripts/train_rfbg.py --data <latents_dir> --out runs/rfbg_pre \
@@ -57,7 +57,7 @@ class LatentWindows(torch.utils.data.Dataset):
     def _load(self, path: str) -> torch.Tensor:
         lat = torch.load(path, map_location="cpu", weights_only=True)
         if not isinstance(lat, torch.Tensor):
-            raise ValueError(f"{path}: not a latent tensor (got {type(lat).__name__}) — keep checkpoints out of the data dir")
+            raise ValueError(f"{path}: not a latent tensor (got {type(lat).__name__}) - keep checkpoints out of the data dir")
         if lat.ndim != 4 or lat.shape[1] != 4:
             raise ValueError(f"{path}: expected (F,4,h,w), got {tuple(lat.shape)}")
         return lat.float()
@@ -92,7 +92,7 @@ class PairedWindows(torch.utils.data.Dataset):
     """TRUE-RESPONSE pairs from dyadic latents (NoXI: session/Expert_video|Novice_video/k.pt).
 
     x0 = a window of one side's clip k; partner = the SAME clip index of the OTHER
-    side (temporally aligned dyadic footage) — the conditioning now carries real
+    side (temporally aligned dyadic footage) - the conditioning now carries real
     responsive semantics, unlike the pseudo-partner pre-training stage.
 
     corrupt_lo default raised from an earlier 0.05: at that level `init` is

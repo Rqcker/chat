@@ -8,7 +8,7 @@ slot; an interactive word occupies a short span at the slot start.
 
 from __future__ import annotations
 
-from typing import List, Sequence
+from typing import List, Mapping, Optional, Sequence
 
 from ...schema import AudioUnit, TimeSpan
 
@@ -19,13 +19,16 @@ def assign_timeline(
     turn_durations: Sequence[float],
     iw_duration: float = 0.5,
     turn_gaps: Sequence[float] = None,
+    iw_durations: Optional[Mapping[int, float]] = None,
 ) -> float:
     """Assign a :class:`TimeSpan` to every unit in place; return total duration.
 
     ``units_i[idx]`` and ``units_j[idx]`` must both belong to turn ``idx + 1``.
-    ``turn_gaps[idx]`` (optional) inserts a silent gap AFTER turn ``idx + 1`` —
+    ``turn_gaps[idx]`` (optional) inserts a silent gap AFTER turn ``idx + 1`` -
     natural turn-taking has ~200 ms gaps, scaled by the speaker's ``pauses``
     prosody; no gap is added after the final turn.
+    ``iw_durations[turn]`` (optional, not in the paper) replaces ``iw_duration`` for the
+    interactive word of that turn, e.g. the length of its synthesised audio.
     """
     k = len(turn_durations)
     if not (len(units_i) == len(units_j) == k):
@@ -49,7 +52,12 @@ def assign_timeline(
                     f"unit out of order at index {idx}: got turn {unit.turn}"
                 )
             if unit.kind == "interactive_word":
-                iw_dur = min(iw_duration, duration)
+                want = iw_duration
+                if iw_durations is not None and unit.turn in iw_durations:
+                    want = float(iw_durations[unit.turn])
+                    if want < 0:
+                        raise ValueError(f"iw duration for turn {unit.turn} is negative: {want}")
+                iw_dur = min(want, duration)
                 # Start the back-channel partway through the slot so it reacts to the
                 # speaker rather than beginning at the same instant (onset).
                 iw_start = start + max(0.0, (duration - iw_dur) * 0.5)
