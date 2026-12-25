@@ -29,9 +29,8 @@ from the weights with a fresh optimiser, restarting the step counter.
 
 ## What these are, precisely
 
-Both were trained for this code release, separately from the paper's models,
-primarily on a single 16 GB GPU. SFBG is trained on HDTF; RFBG starts from HDTF and is
-fine-tuned on NoXI for the dyadic stage. [`DOCS.md`](../DOCS.md) sets the paper's
+Both were trained for this code release, separately from the paper's models.
+SFBG is trained on HDTF; RFBG starts from HDTF and is fine-tuned on NoXI for the dyadic stage. [`DOCS.md`](../DOCS.md) sets the paper's
 technical details against their implementation.
 
 Each file stores its own `RFBGConfig` / `SFBGConfig` alongside the weights, so the

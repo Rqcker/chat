@@ -1,12 +1,11 @@
 """Unit tests for the LSE segment selectors in scripts/lse_video.py.
 
-Covers `speech_segments` (the RMS gate this project has always used) and
-`length_matched_segments` (its duration-controlled control arm, added 2026-08-10).
+Covers `speech_segments` (the RMS speech gate) and
+`length_matched_segments` (its duration-controlled control arm).
 
 The control exists because a plain gated-vs-ungated comparison confounds two effects:
-the gate removes silence AND it shortens the scored material, and the 2026-08-08
-duration control measured length alone moving LSE-C by 1.560, comparable to the gating
-effect being attributed. The invariant that makes the control valid is that it keeps the
+the gate removes silence AND it shortens the scored material, and length
+alone moves the score. The invariant that makes the control valid is that it keeps the
 gate's segment COUNT and each segment's DURATION while moving where they sit, so these
 tests assert exactly that.
 

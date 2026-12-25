@@ -419,8 +419,7 @@ def main() -> None:
                 spike = raw
                 # free the un-backwarded graph BEFORE the next forward runs; keeping it
                 # alive across the skip transiently doubles activation memory and OOMs
-                # a near-full GPU (observed: first-ever skip at step 332 -> instant OOM
-                # on a 24GB a30 sitting at ~23.2GB steady state)
+                # a near-full GPU
                 del loss
                 break
             loss.backward()

@@ -5,9 +5,7 @@ Uses the standard SyncNet (Chung & Zisserman), the same metric family the paper
 cites (prajwal2020lip / li2024latentsync), so the numbers are literature-comparable.
 LSE-D = min audio-video feature distance over +-vshift offsets; LSE-C = median-minus-min
 confidence. Default crop matches LatentSync's geometry (scale 1.4, biased toward
-mouth, eval/syncnet_detect.py:180,191-204), adopted 2026-08-10 after a paired
-showed it improves LSE-D by 0.507 paired (t -2.82) on 21/24 pilot sides. Use
---crop none to recover the legacy whole-frame resize.
+mouth, eval/syncnet_detect.py:180,191-204). Use --crop none for a whole-frame resize.
 
 Run in the `video` conda env (needs syncnet weights + python_speech_features):
   python scripts/lse_video.py --video refined_j.mp4 --audio track_j.wav \
@@ -70,9 +68,8 @@ def length_matched_segments(wav_path, thresh_frac=0.15):
     """Segments matching the speech gate's COUNT and DURATIONS, spread over the whole clip.
 
     The control for `speech_segments`. A plain gated-vs-ungated comparison confounds two
-    things: the gate removes silence, and it also shortens the scored material. The
-    2026-08-08 duration control measured length alone moving LSE-C by 1.560, comparable to
-    the gating effect being attributed. This reproduces the gate's segment count and each
+    things: the gate removes silence, and it also shortens the scored material, and
+    length alone moves the score. This reproduces the gate's segment count and each
     segment's duration, but places them at evenly spaced positions over the full timeline,
     so they cover speech and silence in whatever proportion the clip actually has.
 
@@ -120,13 +117,12 @@ def main():
                          "before the 224 resize - the standard LSE protocol; 'none' keeps "
                          "the legacy whole-frame resize. Default is s3fd, matching the crop "
                          "geometry of LatentSync (eval/syncnet_detect.py:180,191-204), which "
-                         "the paper cites for LSE. Adopted 2026-08-10: LSE-D "
-                         "improved 0.507 paired, t -2.82 on 21/24 pilot sides.")
+                         "the paper cites for LSE.")
     ap.add_argument("--crop-scale", type=float, default=1.4,
                     help="side of the face square as a multiple of the detection box's longer "
                          "edge (--crop s3fd only). Default 1.4 matches LatentSync, which cuts "
                          "2.8*s where s is half the longer edge (eval/syncnet_detect.py:180). "
-                         "The former default 2.2 was a no-op at 512x512 (clamped to full frame).")
+                         "At 512x512 a scale of 2.2 is clamped to the full frame.")
     ap.add_argument("--crop-vbias", type=float, default=0.1429,
                     help="shift the crop square down by this fraction of its side (--crop s3fd "
                          "only), so the mouth sits nearer the centre. Default 0.1429 reproduces "
@@ -148,8 +144,7 @@ def main():
                          "from speech regions, in segments of the same length and count. "
                          "Needs --audio. Gating and duration are confounded in a plain "
                          "gated-vs-ungated comparison, because the ungated arm is also longer "
-                         "and the 2026-08-08 duration control measured length alone moving "
-                         "LSE-C by 1.560. Holding duration fixed isolates what the gate itself "
+                         "and length alone moves the score. Holding duration fixed isolates what the gate itself "
                          "is worth. Mutually exclusive with --speech-only")
     args = ap.parse_args()
     if args.length_matched and args.speech_only:
@@ -261,6 +256,7 @@ def main():
                   f"{[f'{a:.2f}-{b:.2f}' for a, b in segments]}")
             if not segments:
                 print("no speech segments found; falling back to whole video")
+                print("NO_SPEECH = 1  (leave this side out of a speech-only mean)")
                 segments = [None]
         elif args.length_matched:
             if not args.audio:
@@ -290,6 +286,10 @@ def main():
             try:
                 offset, conf, dists = s.evaluate(opt, videofile=src)
             except Exception as exc:  # noqa: BLE001 - one bad segment must not kill the video
+                # Running out of memory says nothing about the segment. Skipping it would
+                # report a score from part of the speech as if it covered all of it.
+                if isinstance(exc, torch.cuda.OutOfMemoryError) or "CUDA" in str(exc):
+                    raise
                 print(f"  segment {k} failed ({exc}); skipped")
                 continue
             rows.append(np.asarray(dists))

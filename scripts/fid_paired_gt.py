@@ -161,6 +161,9 @@ def cmd_manifest(args) -> None:
         for g in man["gaps"][:10]:
             print(f"  {g}")
 
+    if not man["pairs"]:
+        sys.exit("no pair recovered: --logs-dir needs the saved output of x1_gen_core.sh, --clips-dir the folder with the HDTF .mp4 files")
+
     if args.verify:
         checks = verify_manifest(man, args.eval_dir, args.clips_dir,
                                  args.insightface_root, args.n_verify)

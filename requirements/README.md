@@ -33,9 +33,9 @@ The third-party checkouts (Hallo2, Arc2Face, XTTS-v2, and optionally
 F5-TTS-Emotional-CFG) are not pip dependencies. Install them from their own repositories
 as the README describes; each carries its own licence.
 
-## Hardware the numbers were measured on
+## Tested hardware
 
-NVIDIA A16 (16 GB) and RTX 5070 Ti (16 GB), CUDA 12.8.
+NVIDIA GPUs with 16 GB of memory, CUDA 12.8.
 
 The seed argument to `x1_gen_core.sh` fixes identity sampling only. Stages 4 and 5
 draw their diffusion noise from the ambient torch state, so two runs of the same

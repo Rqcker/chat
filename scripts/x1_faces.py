@@ -23,6 +23,7 @@ Usage examples:
 import argparse
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -43,6 +44,13 @@ NEGATIVE = ("sunglasses, glasses, hat, cap, hand, microphone, occlusion, open mo
             "laughing, teeth, extreme expression, side profile, tilted head, looking away, "
             "sketch, drawing, cartoon, anime, painting, illustration, monochrome, "
             "black and white, deformed, disfigured, blurry, multiple people")
+
+
+def hdtf_speaker(path: str) -> str:
+    """Speaker of an HDTF clip, <speaker><number>_<take>_<start>_<end>.mp4. The Radio files are numbered recordings
+    without a name, so there the number stays."""
+    name = re.sub(r"_\d+_\d+_\d+\.mp4$", "", os.path.basename(path))
+    return name if name.startswith("RD_Radio") else re.sub(r"\d+$", "", name)
 
 
 def main() -> None:
@@ -157,6 +165,8 @@ def main() -> None:
             frame = frames[len(frames) // 2]
             face, _ = detect(frame)
             if face is not None and anim_score(face) > 0.8:
+                if found and hdtf_speaker(found[0][0]) == hdtf_speaker(path):
+                    continue                # the two sides are two different speakers
                 found.append((path, face.embedding, frame))
             if len(found) == 2:
                 break

@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+The released weights are unchanged.
+
+Changed
+
+- `x1_faces.py --hdtf-dir` draws the two people of a dyad from two different HDTF speakers. Some seeds therefore give another second person.
+- `lse_video.py --speech-only` marks a side without speech with `NO_SPEECH = 1`, and stops when the GPU runs out of memory instead of leaving segments out.
+- `fid_paired_gt.py manifest` stops with a message when no pair is found.
+- Evaluation and quick-start commands in `DOCS.md` and `README.md` are more explicit.
+
 ## v1.1.0 (2026-12-22)
 
 The released weights are unchanged, and the new options are off by default.

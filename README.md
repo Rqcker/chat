@@ -107,6 +107,7 @@ dependencies; see [`DOCS.md`](DOCS.md#third-party-components).
 export CHAT_ASSETS=/path/to/third-party-checkouts-and-data
 export CHAT_CONDA_SH=$HOME/miniconda3/etc/profile.d/conda.sh
 export COQUI_TOS_AGREED=1        # only after reading the XTTS-v2 licence
+export DEEPSEEK_API_KEY=...      # stage 1 language model; see DOCS.md for Gemini
 export CHAT_HDTF_DIR=/path/to/hdtf/clips_extracted
 bash scripts/x1_gen_core.sh "Two friends catching up over coffee." out_dir 0
 ```
@@ -122,8 +123,9 @@ references to avoid this.
 
 This path reads identity frames from HDTF, a licensed corpus that is not
 redistributed here. Without it, run stage 3 as
-`python scripts/x1_faces.py --script script.json` with no `--hdtf-dir`, which is
-the paper's generated-descriptor path.
+`python scripts/x1_faces.py --script out_dir/script.json --out out_dir` with no
+`--hdtf-dir`, which is the paper's generated-descriptor path. It needs
+`ARC2FACE_REPO` and `SD15_PATH` to point at those checkouts.
 
 ## Released weights
 
