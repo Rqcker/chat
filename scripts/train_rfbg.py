@@ -97,9 +97,8 @@ class PairedWindows(torch.utils.data.Dataset):
 
     corrupt_lo default raised from an earlier 0.05: at that level `init` is
     nearly x0 itself, so the epsilon-prediction loss is solvable from init alone
-    and the partner cross-attention pathway is under-constrained -- diagnosed as
-    the likely mechanism behind a reproducible training collapse observed at this
-    reproduction's scale. partner_dropout (zero the partner window
+    and the partner cross-attention pathway is under-constrained, which can
+    make training collapse. partner_dropout (zero the partner window
     some fraction of steps, CFG-style) keeps a working init-only fallback so the
     model can't become dependent on a conditioning pathway it then abandons."""
 

@@ -218,17 +218,13 @@ def main():
         s = SyncNetInstance(device=dev)
         s.loadParameters(os.path.join(args.syncnet_dir, "data", "syncnet_v2.model"))
 
-        # Diagnostic, kept for provenance. The paper's MAIN TEXT defines LSE-D only by
+        # Diagnostic. The paper's MAIN TEXT defines LSE-D only by
         # citation (li2024latentsync), i.e. the standard audio-video feature distance at the
         # best offset, which is what this script computes as the headline LSE-D. An
         # alternative reading of the name describes LSE-D as "the average L2 distance
         # between consecutive lip feature vectors" - a temporal-consistency measure, a
         # different quantity. This flag captures SyncNet's visual embeddings and reports
-        # every reasonable reading of that wording so the question can be settled by scale
-        # rather
-        # than by preference. It was: only the raw variant lands anywhere near the paper's
-        # reported LSE-D values, and it still sits about 3.7 SEM below their lowest, so the
-        # standard definition is the one the paper's numbers are consistent with.
+        # the readings of that wording. The headline LSE-D keeps the standard definition.
         lip_feats = []
         if args.paper_lsed:
             # The model attribute is named __S__, with trailing underscores, so Python does
