@@ -4,9 +4,8 @@ The pipeline runs in three separate environments because their dependencies conf
 stage 1 needs only the language-model client, stage 2 needs the speech stack, and
 stages 3 to 6 need the video stack. Do not merge them into one environment.
 
-Every version below was read from the machine that produced the reported numbers
-(`pip list --format=freeze`, 2026-08-17). They are the versions the results were
-measured under, not a minimum-supported range.
+Every version below was read from a working installation. They are tested versions, not a
+minimum-supported range.
 
 | file | env | stages | Python |
 |---|---|---|---|
@@ -20,7 +19,7 @@ conda create -n tts   python=3.11.15 && conda activate tts   && pip install -r r
 conda create -n video python=3.10.20 && conda activate video && pip install -r requirements/video.txt
 ```
 
-`pytest` is not in any of the three files either. The unit tests need no network
+`pytest` is not in any of the three files. The unit tests need no network
 and no GPU, so install it separately when you want to run them.
 
 ## What is deliberately not pinned here

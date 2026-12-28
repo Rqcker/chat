@@ -36,12 +36,16 @@ def main() -> None:
     ap.add_argument("--frames-per-video", type=int, default=16)
     ap.add_argument("--video-name", default=None,
                     help="stem of the videos to use, e.g. video_refined for {stem}_i.mp4 and {stem}_j.mp4 "
-                         "(default: video_sr if it exists, else video)")
+                         "(default: the first that exists of video_refined, video_sr, video)")
     args = ap.parse_args()
 
     out = os.path.abspath(args.out)
     import soundfile as sf
     from moviepy.editor import AudioFileClip, VideoFileClip, clips_array
+
+    # one stem for both sides, so that a refined side is never joined with an unrefined one
+    stem = next((s for s in ("video_refined", "video_sr")
+                 if all(os.path.isfile(os.path.join(out, f"{s}_{x}.mp4")) for x in "ij")), "video")
 
     def pick(side: str) -> str:
         if args.video_name:
@@ -49,8 +53,7 @@ def main() -> None:
             if not os.path.isfile(path):
                 raise SystemExit(f"missing {path}")
             return path
-        sr = os.path.join(out, f"video_sr_{side}.mp4")  # prefer the CodeFormer SR output
-        return sr if os.path.isfile(sr) else os.path.join(out, f"video_{side}.mp4")
+        return os.path.join(out, f"{stem}_{side}.mp4")
 
     def pick_track(side: str) -> str:
         hq = os.path.join(out, f"track_{side}_24k.wav")  # prefer the native-rate mix track

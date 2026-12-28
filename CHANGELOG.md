@@ -2,14 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## v1.1.1 (2026-12-28)
 
 The released weights are unchanged.
 
 Added
 
 - `x1_text.py --iw-seed`, and `IW_SEED` for `x1_gen_core.sh`: seed of the back-channel draw, so that dialogues can differ.
-- `x1_compose.py --video-name`: choose which videos are joined.
+- `x1_compose.py --video-name`: choose which videos are joined. The default is now the refined pair if it exists.
 
 Changed
 
@@ -22,7 +22,9 @@ Changed
 - `x1_faces.py --hdtf-dir` draws the two people of a dyad from two different HDTF speakers. Some seeds therefore give another second person.
 - `lse_video.py --speech-only` marks a side without speech with `NO_SPEECH = 1`, and stops when the GPU runs out of memory instead of leaving segments out.
 - `fid_paired_gt.py manifest` stops with a message when no pair is found.
-- Evaluation and quick-start commands in `DOCS.md` and `README.md` are more explicit.
+- `train_rfbg.py --no-bf16` turns mixed precision off.
+- The requirement files name the PyTorch wheel index.
+- `DOCS.md`: more differences from the paper listed, what is not included, and what the FID references contain. `README.md`: stage 6 and `CLIP_SECS`.
 
 ## v1.1.0 (2026-12-22)
 

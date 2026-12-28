@@ -44,7 +44,7 @@ Siyang Song<sup>8,&dagger;</sup>
 [![Project Page](https://img.shields.io/badge/Project-Page-1a73e8.svg)](https://junhaosong.com/chat/)
 [![Video](https://img.shields.io/badge/YouTube-Video-ff0000.svg)](https://youtu.be/9C436tP0OEA)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v1.1.0-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.1.0)
+[![Version](https://img.shields.io/badge/release-v1.1.1-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.1.1)
 
 </div>
 
@@ -88,8 +88,8 @@ partner's, SFBG fills silent segments, and TCR blends segment boundaries.
 
 ## Installation
 
-Three environments, because their dependencies conflict. Versions are the ones the
-reported numbers were measured under.
+Three environments, because their dependencies conflict. The pinned versions are
+the ones this code was tested with.
 
 ```bash
 conda create -n chat  python=3.11.15 && conda activate chat  && pip install -r requirements/chat.txt
@@ -98,7 +98,7 @@ conda create -n video python=3.10.20 && conda activate video && pip install -r r
 ```
 
 Install a `torch` wheel matching your CUDA version rather than taking the pin
-literally. Third-party checkouts (Hallo2, Arc2Face, XTTS-v2) are not pip
+literally. `ffmpeg` must be on the path. Third-party checkouts (Hallo2, Arc2Face, XTTS-v2) are not pip
 dependencies; see [`DOCS.md`](DOCS.md#third-party-components).
 
 ## Quick start
@@ -113,8 +113,12 @@ bash scripts/x1_gen_core.sh "Two friends catching up over coffee." out_dir 0
 ```
 
 `x1_gen_core.sh` chains stages 1 to 5 and takes every machine-specific location
-from an environment variable. It is the script every default-path number was
-produced with.
+from an environment variable. Each track is cut to `CLIP_SECS` seconds (default 10);
+set a larger value for the full dialogue. Stage 6 joins the two sides:
+
+```bash
+python scripts/x1_compose.py --out out_dir --insightface-root "$INSIGHTFACE_ROOT"
+```
 
 Voice cloning needs one reference clip per speaker. The script falls back to two
 clips inside the Hallo2 checkout, so stage 2 needs that checkout even though it is
@@ -136,7 +140,8 @@ redistributed here. Without it, run stage 3 as
 
 Both are refinement blocks (four-layer, 128-wide transformers over 4-channel
 SD1.5 VAE latents), not generators. The generator is Hallo2, which is frozen,
-installed separately and not redistributed here. Each checkpoint stores its own
+installed separately and not redistributed here. The weights were trained for this
+code release, separately from the paper's models. Each checkpoint stores its own
 config, so the architecture is read from the file rather than assumed. Provenance,
 integrity hashes and training scale are in
 [`checkpoints/README.md`](checkpoints/README.md).
@@ -154,8 +159,9 @@ one. `--face-i/--face-j` and `--voice-i/--voice-j` take arbitrary files; that is
 what this notice is about.
 
 The evaluation protocol reads identity frames from HDTF, which contains real,
-identifiable people. HDTF is licensed and is not redistributed here. Nothing in
-this repository ships a face, a voice or a clip of any real person. For the
+identifiable people. HDTF is licensed and is not redistributed here. No
+dataset clip, frame or recording is included; the faces on the film cover were
+generated from HDTF identities. For the
 paper's own synthetic-identity path, run `x1_faces.py --script` without
 `--hdtf-dir`.
 

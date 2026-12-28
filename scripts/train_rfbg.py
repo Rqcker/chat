@@ -245,7 +245,7 @@ def main() -> None:
     ap.add_argument("--frames", type=int, default=16)
     ap.add_argument("--partner-frames", type=int, default=48)
     ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--bf16", action="store_true", default=True)
+    ap.add_argument("--bf16", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--ckpt-every", type=int, default=1000)
     ap.add_argument("--resume", help="checkpoint to resume from")
     ap.add_argument("--resume-weights-only", action="store_true",
@@ -279,7 +279,7 @@ def main() -> None:
     ap.add_argument("--num-workers", type=int, default=2, help="dataloader workers (bump on NFS to hide latent-load latency)")
     ap.add_argument("--qk-norm", action="store_true",
                     help="build the model with QK-normalised conditioning cross-attention "
-                         "(bounds attention logits; resume a graft_qknorm checkpoint with this on)")
+                         "(bounds attention logits; needed to resume the released RFBG weight)")
     ap.add_argument("--contrast-weight", type=float, default=0.0,
                     help="--paired only: weight of the partner-discrimination hinge (0=off). Forces "
                          "the model to use the partner: correct partner must beat a wrong partner by "
@@ -367,8 +367,7 @@ def main() -> None:
         # weights-only resume = a fresh training phase (fresh AdamW state); the step
         # counter must also start fresh, else --steps N runs only (N - checkpoint's
         # step) real steps and --ckpt-every is offset, silently delaying/shortening
-        # this phase (bit us: a 12000-step finetune from a 6000-step pretrain ckpt
-        # only ran 6000 real steps and didn't checkpoint until step 7000).
+        # this phase.
         start_step = 0 if weights_only else state["step"]
         for g in opt.param_groups:  # CLI lr must win over the checkpointed lr
             g["lr"] = args.lr

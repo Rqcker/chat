@@ -51,7 +51,7 @@ source "$CONDA_SH"
 # refuses to run until you have read it and exported COQUI_TOS_AGREED=1 yourself;
 # this script deliberately does not accept it on your behalf.
 # Caches default to the system location; set these when the home directory is
-# quota-limited, as it is on the cluster this was developed on.
+# quota-limited.
 [ -n "${CHAT_TMPDIR:-}" ] && export TMPDIR="$CHAT_TMPDIR"
 [ -n "${CHAT_HF_HOME:-}" ] && export HF_HOME="$CHAT_HF_HOME"
 [ -n "${CHAT_XDG_DATA_HOME:-}" ] && export XDG_DATA_HOME="$CHAT_XDG_DATA_HOME"
@@ -87,8 +87,7 @@ echo "=========== [3/5] identity portraits (video env) ==========="
 conda deactivate; conda activate video
 export ARC2FACE_REPO="${ARC2FACE_REPO:-$P/arc2face_repo}" SD15_PATH="${SD15_PATH:-$P/sd15}"
 export INSIGHTFACE_ROOT="${INSIGHTFACE_ROOT:-$HOME/.insightface}"
-# --hdtf-dir samples real HDTF frames as the identity portraits, which is what every
-# reported number used. Add --generate (or drop --hdtf-dir) for the paper's
+# --hdtf-dir samples real HDTF frames as the identity portraits. Add --generate (or drop --hdtf-dir) for the paper's
 # descriptor-to-Arc2Face path; see DOCS.md (identity: ID-txt is not the default).
 python "$CODE/scripts/x1_faces.py" --script "$OUT/script.json" --out "$OUT" \
   --hdtf-dir "${CHAT_HDTF_DIR:-$P/hdtf/clips_extracted}" --seed "$SEED"
@@ -128,13 +127,7 @@ if [ "${REFINE:-1}" = "1" ]; then
     echo "X1_REFINE_COMPLETE -> $OUT/video_refined_i.mp4 + video_refined_j.mp4"
   fi
 else
-  echo "REFINE=0, skipped -- video_i.mp4/j.mp4 are TF-only, NOT the paper's Table 1 protocol"
+  echo "REFINE=0, skipped -- video_i.mp4/j.mp4 are the backbone output only"
 fi
 
 echo "X1_CORE_COMPLETE -> $OUT/video_i.mp4 + video_j.mp4 (+ video_refined_* if REFINE=1)"
-
-# ---------- Beyond-paper post-processing ----------
-# The lip-sync post-processing reported separately in DOCS.md is an external tool
-# applied to video_refined_{i,j}.mp4 after this script finishes. It is not part of the
-# CHAT pipeline, it is not invoked here, and its figures are never merged into the
-# default-path row. See DOCS.md for what is beyond the paper and why.

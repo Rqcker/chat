@@ -1,8 +1,8 @@
 # CHAT: implementation notes
 
 Implementation notes for the CHAT reference implementation (ECCV 2026). The
-default configuration follows the paper's method; the table below records each
-place the implementation resolves something the paper states differently, and
+default configuration follows the paper's method; the table below records where
+the implementation differs from the paper's description, and
 everything beyond the paper is off unless you switch it on.
 
 [`CHANGELOG.md`](CHANGELOG.md) records what each version changes.
@@ -19,9 +19,6 @@ everything beyond the paper is off unless you switch it on.
 
 ## Implementation against the paper
 
-Twenty-two of the paper's technical statements about the method are implemented as
-written. The table records how the implementation resolves each of the rest.
-
 | Paper | This repository | Default |
 |---|---|---|
 | Talking-face model TF extends FaceTalk | Hallo2, used frozen | on |
@@ -33,6 +30,10 @@ written. The table records how the implementation resolves each of the rest.
 | ID-txt converted to a synthetic face image | implemented (`x1_faces.py --script`); the default path uses an HDTF frame | available |
 | IFBR order SFBG → RFBG → TCR | RFBG → SFBG → TCR | SFBG off by default |
 | TCR with W = 10 over 100-frame segments | W = 4 over 16-frame segments | on |
+| RFBG conditions on the partner from turn k-1 to k+1 | the partner's previous, current and next 16-frame segments | on |
+| RFBG samples from noise | starts from the backbone's segment at `--strength 0.5`, the second half of the schedule; `--strength 1` samples from noise | on |
+| Emotion conditions the synthesised speech | its rate, pitch and energy controls are applied to XTTS-v2; the category itself is used only with `--emo-route` | on |
+| Back-channels drawn at random | drawn from a fixed seed; set `IW_SEED` per dialogue to vary them | fixed seed |
 | LLMs in TDG and DADG are Gemini | package default is Gemini; the pipeline script defaults to DeepSeek | on |
 | Multi-scale conditions upsampled before injection | native-resolution tokens with a key-padding mask | on |
 | Audio and emotion injected at the first denoising step | injected at every step, following the paper's equation | on |
@@ -114,7 +115,8 @@ Speech is cloned from one reference clip per side of the dyad. `CHAT_VOICE_I` an
 Name the video files in the commands below. A folder is searched with all its subfolders, so
 intermediate videos would enter the score.
 
-**FID**, disjoint reference. `--face-crop` must match on both sides.
+**FID**, general reference. `--face-crop` must match on both sides. The script samples from all
+clips in the folder; use `--files-from` to leave out identity and training clips.
 
 ```bash
 python3 scripts/build_fid_reference.py --clips <real_dir> --out fid_ref.npz --face-crop
@@ -129,7 +131,7 @@ themselves, and `<logs>` holds the saved output of `x1_gen_core.sh`, one `.log` 
 python scripts/fid_paired_gt.py manifest --eval-dir <eval_dir> \
     --logs-dir <logs> --clips-dir <clips> --out paired_gt_manifest.json --verify \
     --insightface-root "$INSIGHTFACE_ROOT"
-python scripts/fid_paired_gt.py build --manifest paired_gt_manifest.json --out fid_ref_heldout.npz
+python scripts/fid_paired_gt.py build --manifest paired_gt_manifest.json --out fid_ref_heldout.npz   # other clips of the same recordings
 python scripts/fid_paired_gt.py score --ref fid_ref_heldout.npz --eval-dir <eval_dir> --stem video_refined
 ```
 
@@ -179,11 +181,11 @@ The classifier caches under `$CHAT_SPEECHBRAIN_DIR` (default
 `./wav2vec2_checkpoints` in the working directory.
 
 **MCD.** `chat/eval/mcd.py` implements the distortion; alignment and cepstral
-extraction are the caller's. The reported value excludes the zeroth coefficient,
+extraction are the caller's. Exclude the zeroth coefficient,
 following Kominek et al., so a plain loudness difference does not move it.
 
-**Not reported here.** ViSQOL compares a signal against a reference recording,
-which this pipeline does not produce. FRCorr and FRDiv use REACT 2024's
+**Not included.** The baselines, the ablations, the downstream task and LPIPS have no
+script here. ViSQOL and MCD need a reference recording of the same sentence. FRCorr and FRDiv use REACT 2024's
 25-dimensional per-frame annotation and its speaker-neighbour matrix, distributed
 by the challenge organisers under their own licence; request access from them to
 run the official protocol.
@@ -206,7 +208,7 @@ licence.
 | sd-vae-ft-mse | stages 4 and 5 | https://huggingface.co/stabilityai/sd-vae-ft-mse |
 | SpeechBrain wav2vec2 IEMOCAP | emotion-accuracy evaluation | https://huggingface.co/speechbrain/emotion-recognition-wav2vec2-IEMOCAP |
 | pytorch-fid InceptionV3 | FID evaluation | https://github.com/mseitzer/pytorch-fid |
-| cd-fvd Kinetics-I3D | FVD evaluation | https://github.com/JunyaoHu/common_metrics_on_video_quality |
+| cd-fvd Kinetics-I3D | FVD evaluation | https://github.com/songweige/content-debiased-fvd |
 | Whisper | `--emo-route` transcription only | https://github.com/openai/whisper |
 
 XTTS-v2 is released under the Coqui Public Model Licence

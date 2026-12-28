@@ -2,9 +2,8 @@
 
 Conversational Human Audio-visual Talking Dialogue Generation. This package
 implements the paper's modules directly, with naming and notation kept in step
-with the frozen camera-ready paper. For pipeline usage, weights, evaluation and
-the current measured state, start at the repository [`README.md`](../README.md),
-[`DOCS.md`](../DOCS.md) and [`DOCS.md`](../DOCS.md).
+with the frozen camera-ready paper. For pipeline usage, weights and
+evaluation, start at the repository [`README.md`](../README.md) and [`DOCS.md`](../DOCS.md).
 
 ## Structure (maps to paper modules)
 

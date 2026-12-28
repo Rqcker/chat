@@ -362,9 +362,8 @@ def main() -> None:
 
         # Write to a temp path and rename into place atomically: if this process is
         # killed mid-encode (SLURM preemption, OOM, ctrl-C), a partial/corrupt file
-        # never lands at the final path, so a caller's "does video_refined_*.mp4
-        # exist" completeness check (e.g. refine_eval_batch.sh) can't be fooled into
-        # treating a truncated file as done.
+        # never lands at the final path, so a caller that
+        # checks whether video_refined_*.mp4 exists never takes a truncated file as done.
         dst = os.path.join(out_dir, f"video_refined_{side}{args.out_suffix}.mp4")
         tmp_dst = dst + ".tmp"
         # av.open infers the container format from the path's extension when `format`

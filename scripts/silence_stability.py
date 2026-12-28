@@ -25,7 +25,7 @@ face scales; it is a ratio, not pixels.
 Silence is taken as the complement of this repository's own RMS speech gate, so the split is
 identical to the one `lse_video.py --speech-only` already uses and the two are directly
 complementary. That deliberately does NOT introduce a second VAD: a different splitter would
-make the numbers non-comparable with every LSE figure in the ledger.
+make the numbers non-comparable with the LSE scores.
 
 Landmarks come from insightface `landmark_3d_68` (inner lip 62/66, eye corners 36/45), the
 same detector and the same mouth-opening definition `x1_faces.anim_score` already uses.

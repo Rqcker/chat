@@ -212,18 +212,18 @@ def clip_frames(path: str, k: int, insightface_root: str, reframe: bool):
 
 
 def speaker_key(clip_name: str) -> str:
-    """HDTF clip names are <speaker>_<take>_<start>_<end>.mp4; strip to the speaker."""
+    """HDTF clip names are <speaker>_<take>_<start>_<end>.mp4; strip to the recording."""
     return re.sub(r"_\d+_\d+_\d+\.mp4$", "", clip_name)
 
 
 def heldout_sources(man: dict, clips_dir: str, per_side: int, seed: int):
-    """For each eval side, other clips of the SAME speaker, excluding every source clip.
+    """For each eval side, other clips of the same recording, excluding every source clip.
 
     The strictly paired reference has a circularity: each identity portrait is literally a
     frame of its own source clip, so scoring against that clip flatters the generator in a
     way the number cannot separate from generation quality. This variant keeps what the
     pairing was for, cancelling identity coverage, while removing that circularity: the
-    reference is the same 110 speakers in footage the pipeline never saw.
+    reference is the same people in clips that no identity portrait was taken from.
     """
     import glob as _glob
 
