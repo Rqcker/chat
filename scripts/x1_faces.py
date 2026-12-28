@@ -3,11 +3,10 @@
 Identity sources, in order of preference:
   --hdtf-dir       sample REAL frames from HDTF clips (animation-suitability gated:
                    frontal, calm, confident detection). Default: the real frame IS
-                   the identity portrait (photorealism guaranteed). With
+                   the identity portrait. With
                    --generate, the frame's ArcFace embedding drives Arc2Face
                    instead (paper's synthetic-identity path; best-of-N with an
-                   anim + CLIP semantic gate - its quality gate is still maturing,
-                   four artefact modes seen: sketch, laughing, statue, sunglasses).
+                   anim + CLIP semantic gate).
   --script         paper path: TDG ID-txt -> SD1.5 txt2img reference -> ArcFace
                    emb -> Arc2Face portrait.
   --face-i/-j      photo mode: embeddings from given photos -> Arc2Face.
@@ -29,8 +28,7 @@ import sys
 import numpy as np
 
 # Filled in `main` after argparse so `--help` works in a fresh clone that has
-# not set the third-party paths. Reading them at import time used to raise
-# KeyError before the parser ran.
+# not set the third-party paths.
 ARC2FACE_REPO = ""
 SD15_PATH = ""
 INSIGHTFACE_ROOT = os.environ.get(
@@ -176,7 +174,7 @@ def main() -> None:
             Image.fromarray(frame).save(os.path.join(args.out, f"ref_{side}.png"))
             ref_embs[side] = emb
         if not args.generate:
-            # real frame IS the identity portrait: photorealism + animatability guaranteed
+            # the real frame is the identity portrait
             for side, (_, _, frame) in zip(("i", "j"), found):
                 out_p = os.path.join(args.out, f"identity_{side}.png")
                 feathered_reframe(Image.fromarray(frame)).save(out_p)

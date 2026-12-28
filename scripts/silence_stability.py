@@ -1,13 +1,8 @@
 """Silent-region lip stability for dyadic talking-head video.
 
-**What this measures and why it exists.** Our evaluation scores lip-sync on speech regions
-only (`lse_video.py --speech-only`). Dyadic dialogue tracks are roughly half silence by
-turn-taking design, so that gate discards the half of the signal where a listening face is
-most likely to misbehave, and no paper metric reports it directly. The paper's SFBG
-block exists to control exactly that behaviour. SFBG is wired as an opt-in,
-default-off inference path; this diagnostic is the protocol for comparing the default
-path, SFBG arms and real-video controls. It is a diagnostic only: it carries no paper
-target and no pass/fail line, and no number in DOCS.md depends on it.
+Lip-sync is scored on speech regions only (`lse_video.py --speech-only`). This diagnostic
+covers the rest: how still the mouth is while a person listens. It is not a metric of the
+paper.
 
 The statistic follows THEval (arXiv 2511.04520v3), which splits a clip with a voice-activity
 detector and sends the two regions to two different measurements rather than folding silence
@@ -29,10 +24,6 @@ make the numbers non-comparable with the LSE scores.
 
 Landmarks come from insightface `landmark_3d_68` (inner lip 62/66, eye corners 36/45), the
 same detector and the same mouth-opening definition `x1_faces.anim_score` already uses.
-
-**This is a diagnostic, not a paper metric.** It appears in no table of the CHAT paper. Report
-it separately, as evidence about listening behaviour that FRCorr would otherwise be the only
-source of, and FRCorr is licence-blocked.
 
 Run in the `video` conda env:
   python scripts/silence_stability.py --video refined_j.mp4 --audio track_j.wav

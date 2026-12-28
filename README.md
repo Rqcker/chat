@@ -68,10 +68,8 @@ demographically narrow. **CHAT** generates it instead: from one textual prompt i
 produces paired, mutually responsive speech-face dialogue clips for two speakers,
 where the listener reacts to the speaker inside the same clip.
 
-This is the reference implementation of CHAT, versioned and released on its own
-cadence. [`DOCS.md`](DOCS.md) covers the implementation choices behind each module,
-how they relate to the paper's description, and the evaluation protocol.
-[`CHANGELOG.md`](CHANGELOG.md) records what every version changes.
+This is the reference implementation of CHAT. [`DOCS.md`](DOCS.md) covers configuration
+(next to the paper's settings), training and evaluation; [`CHANGELOG.md`](CHANGELOG.md) lists what each version changes.
 
 ## Framework
 
@@ -106,6 +104,8 @@ dependencies; see [`DOCS.md`](DOCS.md#third-party-components).
 
 ```bash
 export CHAT_ASSETS=/path/to/third-party-checkouts-and-data
+export CHAT_HALLO2=/path/to/hallo2
+export INSIGHTFACE_ROOT=$HOME/.insightface   # holds the antelopev2 model, stages 3 and 6
 export CHAT_CONDA_SH=$HOME/miniconda3/etc/profile.d/conda.sh
 export COQUI_TOS_AGREED=1        # only after reading the XTTS-v2 licence
 export DEEPSEEK_API_KEY=...      # stage 1 language model; see DOCS.md for Gemini
@@ -113,60 +113,40 @@ export CHAT_HDTF_DIR=/path/to/hdtf/clips_extracted
 bash scripts/x1_gen_core.sh "Two friends catching up over coffee." out_dir 0
 ```
 
-`x1_gen_core.sh` chains stages 1 to 5 and takes every machine-specific location
-from an environment variable. Each track is cut to `CLIP_SECS` seconds (default 10);
-set a larger value for the full dialogue. Stage 6 joins the two sides and runs in the
-`video` environment. Insightface needs its `antelopev2` model under this folder:
+`x1_gen_core.sh` runs stages 1 to 5 and cuts each track to `CLIP_SECS` seconds (default 10).
+Stage 6 joins the two sides, in the `video` environment:
 
 ```bash
-export INSIGHTFACE_ROOT=$HOME/.insightface
 python scripts/x1_compose.py --out out_dir --insightface-root "$INSIGHTFACE_ROOT"
 ```
 
-Voice cloning needs one reference clip per speaker. The script falls back to two
-clips inside the Hallo2 checkout, so stage 2 needs that checkout even though it is
-otherwise a stage 4 dependency. Set `CHAT_VOICE_I` and `CHAT_VOICE_J` to your own
-references to avoid this.
-
-This path reads identity frames from HDTF, a licensed corpus that is not
-redistributed here. To generate the faces from the identity descriptors
-instead, which is the paper's path, leave `CHAT_HDTF_DIR` unset and keep no
-`hdtf/clips_extracted` folder under `CHAT_ASSETS`. It needs `ARC2FACE_REPO` and `SD15_PATH`
-to point at those checkouts.
+- **Voices.** Set `CHAT_VOICE_I` and `CHAT_VOICE_J` to one reference clip per speaker. The
+  defaults are two example clips from the Hallo2 checkout.
+- **Faces.** With `CHAT_HDTF_DIR`, portraits are HDTF frames. To generate them from the
+  identity descriptors, as in the paper, leave it unset, keep no `hdtf/clips_extracted` folder
+  under `CHAT_ASSETS`, and set `ARC2FACE_REPO` and `SD15_PATH` (default: `arc2face_repo` and
+  `sd15` under `CHAT_ASSETS`).
 
 ## Released weights
 
 | File | What it is |
 |---|---|
-| `checkpoints/rfbg_qknorm_ft_030500.pt` | RFBG: HDTF cold start, then a dyadic fine-tune on NoXI |
-| `checkpoints/sfbg_pre_020000.pt` | SFBG: 20k-step HDTF cold start |
+| `checkpoints/rfbg_qknorm_ft_030500.pt` | RFBG, trained on HDTF and fine-tuned on NoXI pairs |
+| `checkpoints/sfbg_pre_020000.pt` | SFBG, trained on HDTF |
 
-Both are refinement blocks (four-layer, 128-wide transformers over 4-channel
-SD1.5 VAE latents), not generators. The generator is Hallo2, which is frozen,
-installed separately and not redistributed here. The weights were trained for this
-code release, separately from the paper's models. Each checkpoint stores its own
-config, so the architecture is read from the file rather than assumed. Provenance,
-integrity hashes and training scale are in
+Both refine the output of Hallo2, which is installed separately. They were trained for this
+release, separately from the paper's models; see
 [`checkpoints/README.md`](checkpoints/README.md).
 
 ## Responsible use
 
-CHAT exists to reduce reliance on real dyadic recordings, which the paper
-describes as costly and ethically sensitive to collect. Use it that way.
+CHAT is intended to reduce reliance on real dyadic recordings.
 
 **Do not generate speech or facial behaviour attributed to a real person without
-that person's consent, and do not present output as a genuine recording.** The
-pipeline animates a face from one reference image and clones a voice from one
-reference clip, so it can be pointed at a real identity as easily as a generated
-one. `--face-i/--face-j` and `--voice-i/--voice-j` take arbitrary files; that is
-what this notice is about.
+that person's consent, and do not present output as a genuine recording.**
 
-The evaluation protocol reads identity frames from HDTF, which contains real,
-identifiable people. HDTF is licensed and is not redistributed here. No
-dataset clip, frame or recording is included; the faces on the film cover were
-generated from HDTF identities. For the
-paper's own synthetic-identity path, run without an HDTF folder, as described in
-[Quick start](#quick-start).
+HDTF contains real, identifiable people. It is licensed and not redistributed here; the faces
+on the film cover were generated from HDTF identities.
 
 CHAT-AVD-50k is being prepared for release, pending compliance and ethics review.
 

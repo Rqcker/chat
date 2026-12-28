@@ -79,8 +79,7 @@ def _silent_segment_mask(audio_path, n_frames, fps=25.0, frames_per_seg=16,
                          thresh_frac=0.15, silence_ratio=0.5):
     """Boolean array (n_seg,) marking segments that are predominantly silent.
 
-    Uses the same RMS speech gate as ``lse_video.speech_segments`` so the split
-    matches every LSE figure in this project. A segment is "silent" if >= silence_ratio
+    Uses the same RMS speech gate as ``lse_video.speech_segments``. A segment is "silent" if >= silence_ratio
     of its frames fall in the gate's complement.
     """
     from lse_video import speech_segments
@@ -201,13 +200,9 @@ def refine_latents(model, lat_s, lat_p, identity, frames: int = 16,
 
     orig_len = lat_s.shape[0]
     assert orig_len >= 1, "empty video"
-    # Ceil, not floor: floor division silently dropped up to `frames-1` trailing
-    # frames (e.g. 10 of 250 at frames=16), desyncing the refined video's frame
-    # count from its untouched audio track for every clip in this pipeline (a fixed
-    # 10s/250-frame clip length never divides evenly by 16). Pad the trailing
-    # partial segment by repeating the last real frame, refine it like any other
-    # full segment, then trim the padding back off the final output below so the
-    # returned length always equals the input length.
+    # Pad the trailing partial segment by repeating the last frame, refine it like any
+    # other segment, then trim the padding below, so the output length equals the input
+    # length and stays in step with the audio track.
     n_seg = -(-orig_len // frames)
     padded_len = n_seg * frames
     if lat_s.shape[0] < padded_len:
@@ -297,8 +292,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=None,
                     help="seed the RNG that drives RFBG/SFBG diffusion sampling. Both draw "
                          "noise with torch.randn, so without this two runs of the same command "
-                         "produce different video. Set it to make a run reproducible; leave it "
-                         "unset for the previous non-deterministic behaviour.")
+                         "produce different video. Set it to make a run reproducible.")
     ap.add_argument("--bf16", action="store_true",
                     help="run RFBG sampling under bfloat16 autocast (CUDA only; off by default). "
                          "Faster on recent GPUs; output is not bit-identical to fp32.")
@@ -361,7 +355,7 @@ def main() -> None:
         import av as _av
 
         # Write to a temp path and rename into place atomically: if this process is
-        # killed mid-encode (SLURM preemption, OOM, ctrl-C), a partial/corrupt file
+        # killed mid-encode, a partial/corrupt file
         # never lands at the final path, so a caller that
         # checks whether video_refined_*.mp4 exists never takes a truncated file as done.
         dst = os.path.join(out_dir, f"video_refined_{side}{args.out_suffix}.mp4")

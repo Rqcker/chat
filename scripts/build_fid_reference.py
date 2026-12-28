@@ -68,7 +68,8 @@ def main() -> None:
                     help="insightface model root; insightface ignores INSIGHTFACE_HOME, "
                          "so it has to be passed explicitly")
     ap.add_argument("--face-crop", action="store_true",
-                    help="tight square crop around the largest face (pad=0.35) then resize\n                         to 299 before Inception, scoring face regions rather than frames.\n                         Mutually exclusive with --reframe in intent; both-sides must match.")
+                    help="tight square crop around the largest face (pad=0.35), resized to 299 "
+                         "before Inception; use it on both sides, without --reframe.")
     args = ap.parse_args()
 
     if args.files_from:

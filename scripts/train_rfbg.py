@@ -1,20 +1,17 @@
 """RFBG pre-training on HDTF latent windows (cold-start stage).
 
-The paper trains SFBG/RFBG end-to-end on CHAT-AVD-50k; that dataset is produced BY
-the pipeline, so we cold-start with self-supervised pre-training on HDTF:
+Self-supervised pre-training on HDTF:
   x0       = a 16-frame latent window of a real talking face (the refinement target)
   init     = x0 + Gaussian corruption (sigma ~ U[0.05, 0.3]) - teaches "refine an
              imperfect initial segment" (the SDEdit-style role of \bar v)
   partner  = a window from a DIFFERENT video (pseudo-partner: activates the
-             multi-scale conditioning pathway; true responsiveness needs dyadic
-             data, wired in the CHAT-AVD stage)
+             multi-scale conditioning pathway; --paired uses real dyadic clips)
   identity = another frame latent of the SAME video
-  audio/emotion = optional (None in stage 1; the aux stream then gets no gradient,
-             which is fine for single-GPU pre-training - no DDP here)
+  audio/emotion = optional; not supplied by this script
 
 Data: directory of .pt latent files, each (F_total, 4, 64, 64) fp16/fp32 (SD1.5-VAE,
-x0.18215 scaled), one per clip - OR mp4 clips encoded on the fly via chat.ifbg.bridge
-(slow path). Run in the `video` conda env:
+x0.18215 scaled), one per clip, written by
+encode_hdtf_latents.py. Run in the `video` conda env:
 
   python scripts/train_rfbg.py --data <latents_dir> --out runs/rfbg_pre \
       [--steps 20000] [--batch 1] [--accum 8] [--frames 16] [--lr 1e-4]
@@ -100,12 +97,9 @@ class PairedWindows(torch.utils.data.Dataset):
     side (temporally aligned dyadic footage) - the conditioning now carries real
     responsive semantics, unlike the pseudo-partner pre-training stage.
 
-    corrupt_lo default raised from an earlier 0.05: at that level `init` is
-    nearly x0 itself, so the epsilon-prediction loss is solvable from init alone
-    and the partner cross-attention pathway is under-constrained, which can
-    make training collapse. partner_dropout (zero the partner window
-    some fraction of steps, CFG-style) keeps a working init-only fallback so the
-    model can't become dependent on a conditioning pathway it then abandons."""
+    corrupt_lo keeps `init` far enough from x0 that the partner window stays
+    informative. partner_dropout zeroes the partner window for a fraction of the
+    steps, which also trains the unconditional branch."""
 
     def __init__(self, data_dir: str, frames: int = 8, partner_frames: int = 24,
                  corrupt_lo: float = 0.2, corrupt_hi: float = 0.3,

@@ -6,16 +6,13 @@
 #   <out>/video_refined_i.mp4 <out>/video_refined_j.mp4  (RFBG+TCR, REFINE=1 default)
 #   <out>/track_i.wav <out>/track_j.wav  <out>/identity_i.png <out>/identity_j.png
 #   <out>/plan.json   <out>/script.json
-# Skipping the super-resolution pass roughly halves per-clip time, which doubles the
-# number of evaluation samples for FID and FVD. It is a cosmetic post-process: every
-# metric in DOCS.md is computed on the raw model output, without it.
 #
 # REFINE (default 1): run x1_refine.py (RFBG+TCR, paper Sec. 4.3/IFBR) after Hallo2.
 # video_i.mp4/video_j.mp4 are the talking-face backbone output alone;
 # video_refined_i.mp4/video_refined_j.mp4 are the full pipeline output.
 # SFBG (chat/ifbg/ifbr/sfbg.py) is opt-in via SFBG=1 and uses
-# checkpoints/sfbg_pre_020000.pt at --sfbg-strength 0.3; keep that strength unless you
-# have measured another. Block order here is RFBG -> SFBG -> TCR; see DOCS.md.
+# checkpoints/sfbg_pre_020000.pt at --sfbg-strength 0.3; keep it below 1.0.
+# Block order here is RFBG -> SFBG -> TCR; see DOCS.md.
 # Set REFINE=0 to run the talking-face backbone alone, for comparison.
 #
 # IW_SEED (default unset): seed of the back-channel draw. Set one per dialogue to vary the
@@ -44,7 +41,7 @@ CONDA_SH="${CHAT_CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}"
 PROMPT="${1:?usage: x1_gen_core.sh \"<scene prompt>\" <out_dir> [seed]}"
 OUT="${2:?usage: x1_gen_core.sh \"<scene prompt>\" <out_dir> [seed]}"
 SEED="${3:-0}"                 # identity-sampling seed; MUST differ per clip or every clip gets the same two identities
-CLIP_SECS="${CLIP_SECS:-10}"   # standard talking-head eval-clip length; full 8-turn tracks are ~70s and make Hallo2 ~7x slower
+CLIP_SECS="${CLIP_SECS:-10}"   # seconds per track; raise it for the full dialogue
 mkdir -p "$OUT"
 
 # shellcheck disable=SC1090

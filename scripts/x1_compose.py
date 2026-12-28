@@ -1,7 +1,7 @@
-"""X1 step 5 (video env): compose the paired dyadic clip + score it.
+"""X1 step 6 (video env): compose the paired dyadic clip + score it.
 
 Places the two talking-head videos side by side, mixes both speakers' tracks into
-one stereo-ish mono mix, writes dyadic.mp4, and reports CSIM for each side against
+one track, writes dyadic.mp4, and reports CSIM for each side against
 its identity portrait.
 
 Usage:

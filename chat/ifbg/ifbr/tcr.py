@@ -3,7 +3,7 @@
 A half-Gaussian boundary cross-fade that smooths transitions between adjacent
 facial-behaviour segments. It touches only a narrow window of ``W`` frames on each
 side of a boundary (paper: W=10, segments of ~100 frames), using a
-content-independent weight (paper 2026-07-01)
+content-independent weight
 
     alpha(tau) = 0.5 * exp(-(tau-1)^2 / (2 sigma^2)),   tau = 1..W,   sigma = W/3
 

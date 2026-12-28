@@ -1,9 +1,9 @@
 # CHAT package
 
 Conversational Human Audio-visual Talking Dialogue Generation. This package
-implements the paper's modules and follows its naming and notation;
-[`DOCS.md`](../DOCS.md) lists the differences. For pipeline usage, weights and
-evaluation, start at the repository [`README.md`](../README.md) and [`DOCS.md`](../DOCS.md).
+implements the paper's modules and follows its naming and notation. For pipeline usage,
+configuration and evaluation, see the repository [`README.md`](../README.md) and
+[`DOCS.md`](../DOCS.md).
 
 ## Structure (maps to paper modules)
 
@@ -30,7 +30,7 @@ export DEEPSEEK_API_KEY=...   # what scripts/x1_text.py defaults to
 ```
 
 The variable name is configurable through `llm.api_key_env`. `chat.config` defaults
-to Gemini, matching the paper; `scripts/x1_text.py` defaults to an OpenAI-compatible
+to Gemini; `scripts/x1_text.py` defaults to an OpenAI-compatible
 endpoint (DeepSeek). See
 [`DOCS.md`](../DOCS.md).
 

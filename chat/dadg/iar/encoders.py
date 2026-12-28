@@ -7,10 +7,9 @@ summed element-wise into z:
     z_n^i(k) = Sum( TFM-C(dg_n^i(k)), TFM-E(e_n^i(k)) ).
 
 z then, together with the timestamps and the sound environment, conditions an
-emotional speech synthesiser (XTTS) that produces the waveform (paper 2026-07-01;
-the earlier mel-decoder + HiFi-GAN vocoder was removed). This module is the
+emotional speech synthesiser (XTTS) that produces the waveform. This module is the
 trainable-encoder part only; it is torch-based and kept out of ``dadg.iar``'s
-package init so the text/logic pipeline stays import-light. Shape-verified on CPU.
+package init so the text/logic pipeline stays import-light.
 """
 
 from __future__ import annotations

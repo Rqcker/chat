@@ -5,17 +5,9 @@ in `scripts/lse_video.py`, and neither needs real audio: the functions under tes
 are arithmetic over an RMS envelope. Both therefore install a fake `soundfile`
 whose `read` serves arrays from an in-memory dictionary keyed by a made-up path.
 
-Why this file exists. `lse_video.speech_segments` does `import soundfile as sf`
-*inside the function*, so it resolves `sys.modules["soundfile"]` at call time, not
-at import time. When both test files installed their own stub, whichever imported
-second replaced the entry, and the first file's tests then looked their audio up in
-the second file's dictionary and died with KeyError. Running either file alone
-passed, so the failure only appeared in a full-suite run.
-
-The fix is one stub, shared, backed by a registry that every test file adds to.
-Keys are unique per file by convention, and `register` refuses to overwrite a key
-that another file already claimed, so a future collision fails loudly here instead
-of silently swapping one fixture for another.
+`lse_video.speech_segments` imports `soundfile` at call time, so all test files share one
+stub and add to one registry. Keys are unique per file, and `register` refuses to overwrite a key
+that another file already claimed.
 """
 
 import sys

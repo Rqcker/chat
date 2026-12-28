@@ -16,7 +16,7 @@ once with the model online, then symlink that directory into the job's cwd befor
 The SpeechBrain download location itself is `$CHAT_SPEECHBRAIN_DIR`, defaulting to
 `~/.cache/speechbrain_emo`.
 
-Run in the `video` conda env (SpeechBrain model caches in HF_HOME):
+Run in the `video` conda env (the model caches in $CHAT_SPEECHBRAIN_DIR):
   python scripts/emo_acc.py --pairs pairs.json [--device cuda]
       pairs.json: [{"audio": "clip1.wav", "emotion": "happy"}, ...]
   or just probe one file:

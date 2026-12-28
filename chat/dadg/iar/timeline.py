@@ -3,7 +3,7 @@
 Turns are laid out sequentially. Turn k occupies one time slot whose length is the
 active speaker's sentence duration; both speakers' units for that turn share the
 slot, so the two tracks stay aligned. A sentence (or silence) spans the whole
-slot; an interactive word occupies a short span at the slot start.
+slot; an interactive word occupies a short span in the middle of it.
 """
 
 from __future__ import annotations

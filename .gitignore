@@ -1,6 +1,4 @@
-# Ignore rules for the CHAT working copy.
-# Bulk artefacts (training weights, evaluation sets, generated media) live on
-# scratch storage outside the repository and must never enter version control.
+# Training weights, evaluation sets and generated media stay out of the repository.
 
 # Python bytecode
 __pycache__/
@@ -30,9 +28,7 @@ _archive_backups/
 *.onnx
 *.bin
 
-# Exception: the two released IFBR checkpoints. Optimiser state is stripped, so
-# they are 13 MB and 5.3 MB, and without them stage 5 cannot run at all, which
-# would leave the paper's core contribution unverifiable from this repository.
+# Exception: the two released IFBR checkpoints.
 !checkpoints/*.pt
 
 # Hugging Face caches. Their blobs are named by content hash with no extension,

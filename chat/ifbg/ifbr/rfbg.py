@@ -21,12 +21,11 @@ Conditioning (paper Eq.):
     in every block (separate stream, so they are not diluted by the visual tokens),
     at all denoising steps in both training and sampling. When training WITHOUT
     audio/emotion the aux parameters receive no gradient (DDP: set
-    find_unused_parameters=True, or always provide aux - the CHAT pipeline does).
+    find_unused_parameters=True).
 
 Attention is SPATIO-TEMPORALLY FACTORISED (spatial per-frame + temporal
-per-position), because global self-attention over F*H*W latent tokens OOMs at the
-real SD1.5 latent resolution (64x64 -> 4096 tokens/frame; measured on a 16GB card
-even F=2 fails). All nn.MultiheadAttention calls pass need_weights=False (the
+per-position), because global self-attention over F*H*W latent tokens does not fit in
+memory at the SD1.5 latent resolution (64x64, 4096 tokens per frame). All nn.MultiheadAttention calls pass need_weights=False (the
 default True materialises the NxN matrix and bypasses fused SDPA - 8x VRAM).
 
 Sampling: the module supports both full generation from noise (strength >= 1.0) and
@@ -69,9 +68,7 @@ class RFBGConfig:
     cond_temporal_stride: int = 1  # temporal stride over partner frames in the denoiser memory
     x0_clamp: float = 3.0          # sampling-time x0 clamp; <= 0 disables
     qk_norm: bool = False          # QK-normalise the conditioning cross-attention (bounds attention
-                                   # logits -> prevents the entropy-collapse attractor seen in the
-                                   # real-dyadic fine-tune). Off by default: keeps nn.MultiheadAttention
-                                   # so existing checkpoints/tests are byte-identical.
+                                   # logits). Off by default: keeps nn.MultiheadAttention.
 
 
 def timestep_embedding(t: torch.Tensor, dim: int, max_period: int = 10000) -> torch.Tensor:
@@ -168,9 +165,7 @@ class QKNormCrossAttention(nn.Module):
     Logits become cos(q,k) * q_scale * k_scale / sqrt(head_dim), so they no longer
     depend on the magnitude of the projection weights. They are NOT bounded in
     absolute terms: q_scale and k_scale are learnable, and nothing constrains their
-    product. In the released checkpoint block 0 learnt |q_scale| up to 52.1 and
-    |k_scale| up to 409.8, a logit bound near 3.8e3, while blocks 1-3 stayed at
-    4-6; block 0's attention is correspondingly concentrated. The mechanism removes
+    product. The mechanism removes
     one route to logit blow-up, not every route. The learnable per-head scales are
     init to the pretrained ||q||,||k|| magnitudes at graft time so the graft is
     near-identity (short heal); default init 1.0 for from-scratch.

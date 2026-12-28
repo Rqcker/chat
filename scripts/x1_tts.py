@@ -69,12 +69,9 @@ def trim_bounds(wav: np.ndarray, sr: int = SR, rel: float = 0.02, pad_s: float =
 # Emotion routing is an optional extra that needs a separate checkout of
 # F5-TTS-Emotional-CFG and its own environment. Nothing on the default path touches
 # any of this. Point CHAT_F5EMO_REPO (or --emo-route-repo) at the checkout; the
-# default below is where `third_party/` would put it in a fresh clone.
+# default below is third_party/ beside the repository.
 DEFAULT_F5_ROOT = os.path.join(PROJECT_ROOT, "third_party", "F5-TTS-Emotional-CFG")
-# The Emotion-CFG repo ships its own reference clips (data/0015_<emo>.wav, 2.1-2.8 s) and they
-# are what the validated run used. Separately built reference clips of roughly twice that
-# duration measurably reduce emotion accuracy on routed units, with almost all of the loss in
-# happy. Keep this pointed at the repo's own data directory.
+# The Emotion-CFG repo ships its own reference clips (data/0015_<emo>.wav).
 DEFAULT_F5_REF_DIR = os.path.join(DEFAULT_F5_ROOT, "data")
 # Override with CHAT_F5EMO_PYTHON or --emo-route-python. F5 needs its own environment, so this
 # deliberately does not fall back to the current interpreter.
@@ -83,11 +80,6 @@ DEFAULT_F5_PYTHON = os.path.expanduser(os.path.join("~", "envs", "f5tts", "bin",
 
 def check_emo_route_assets(python_bin, repo, ckpt, ref_dir, batch_script):
     """Fail early, and with an actionable message, when routing assets are absent.
-
-    The previous check listed the missing paths but not which flag supplies each one,
-    and the default repo path pointed inside a working directory that a fresh clone
-    does not have, so the common failure read as a bug rather than as a missing
-    optional dependency.
     """
     missing = []
     if not os.path.isfile(python_bin):
@@ -151,9 +143,8 @@ def main() -> None:
     ap.add_argument("--voice-j", required=True)
     ap.add_argument("--iw-gain", type=float, default=0.6, help="back-channel loudness factor")
     ap.add_argument("--iw-span", choices=("fixed", "audio"), default="fixed",
-                    help="fixed: each back-channel spans 0.5 s (paper default). audio (not in "
-                         "the paper): trim its leading and trailing silence and let it span "
-                         "its own audio, so the listener's speaking stretch matches the sound")
+                    help="fixed: each back-channel spans 0.5 s. audio: trim its leading "
+                         "and trailing silence and let it span its own audio")
     ap.add_argument("--emo-ref-dir", default=None,
                     help="opt-in: dir with ref_{neutral,happy,angry,sad}.wav for "
                          "emotion-matched voice cloning; requires --emo-map")

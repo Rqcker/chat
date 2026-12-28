@@ -1,46 +1,29 @@
-# Released IFBR weights
+# Released weights
 
-The weights for the Interactive Facial Behaviour Refinement stage: RFBG is required, SFBG is optional. Stage 5
-(`scripts/x1_refine.py`) takes `--rfbg-ckpt` as a required argument, so without
-`rfbg_qknorm_ft_030500.pt` the refinement block cannot run at all and the pipeline
-reduces to the talking-face backbone on its own.
+Weights for Interactive Facial Behaviour Refinement (stage 5), trained for this release
+separately from the paper's models. RFBG is required; SFBG is optional.
 
-| file | size | module | training |
-|---|---|---|---|
-| `rfbg_qknorm_ft_030500.pt` | 13 MB | RFBG (`chat/ifbg/ifbr/rfbg.py`) | HDTF cold-start pre-train, then dyadic fine-tune on NoXI pairs with QK-normalisation enabled |
-| `sfbg_pre_020000.pt` | 5.3 MB | SFBG (`chat/ifbg/ifbr/sfbg.py`) | 20k-step HDTF cold-start pre-train on contiguous [prev, target, next] triples |
+| | RFBG | SFBG |
+|---|---|---|
+| File | `rfbg_qknorm_ft_030500.pt` | `sfbg_pre_020000.pt` |
+| Training | HDTF, then paired fine-tuning on NoXI | HDTF, 20,000 steps |
+| Condition | partner's visual window; audio and emotion inputs are untrained | neighbouring segments |
+| Parameters | 1,707,836 | 1,375,492 |
+| Denoising steps | T = 50; the last 25 run at the default strength 0.5 | T = 50; default strength 0.3, keep below 1.0 |
+| Weights | raw and EMA (`--weights auto` takes EMA) | raw |
+| Size | 13,801,971 bytes | 5,542,293 bytes |
 
-Integrity, and what each file contains when loaded:
+SHA-256, to check with `shasum -a 256 checkpoints/*.pt`:
 
 ```
-13801971 bytes  sha256 0d328cc8252abf47150530ae5d96636c3eacc97fb0469eb871803585948e4420
-                rfbg_qknorm_ft_030500.pt   1,707,836 params  qk_norm=True  L=3  T=50
- 5542293 bytes  sha256 902da86367e652e4eb8ea0325ddb2ac30f66d0cc24dd2e58f505b03ff39261ac
-                sfbg_pre_020000.pt         1,375,492 params                     T=50
+0d328cc8252abf47150530ae5d96636c3eacc97fb0469eb871803585948e4420  checkpoints/rfbg_qknorm_ft_030500.pt
+902da86367e652e4eb8ea0325ddb2ac30f66d0cc24dd2e58f505b03ff39261ac  checkpoints/sfbg_pre_020000.pt
 ```
 
-Both files carry weights only. The AdamW state written during training was stripped
-before release, which is what makes them 13 MB and 5.3 MB rather than 25 MB and 17 MB.
-`train_rfbg.py --resume` and `train_sfbg.py --resume` detect the absence and continue
-from the weights with a fresh optimiser, restarting the step counter.
+## Use
 
-`T=50` is the paper's denoising-step count (Sec. 5.1); at the default strength of 0.5, RFBG
-runs the last 25 of these steps. Check a download with
-`shasum -a 256 checkpoints/*.pt`.
-
-## What these are, precisely
-
-Both were trained for this code release, separately from the paper's models.
-SFBG is trained on HDTF; RFBG starts from HDTF and is fine-tuned on NoXI for the dyadic stage. [`DOCS.md`](../DOCS.md) sets the paper's
-technical details against their implementation.
-
-Each file stores its own `RFBGConfig` / `SFBGConfig` alongside the weights, so the
-architecture is read from the checkpoint rather than assumed by the loader. The RFBG
-file also carries an EMA copy of the weights, which `--weights auto` prefers; pass
-`--weights raw` for the non-averaged weights. The SFBG file has no EMA copy, so
-`--weights auto` falls back to its raw weights.
-
-## Loading them
+`scripts/x1_gen_core.sh` loads RFBG from this directory, and SFBG with `SFBG=1`. Set
+`RFBG_CKPT` and `SFBG_CKPT` to use other files. Each file stores its own architecture.
 
 ```python
 import sys; sys.path.insert(0, "scripts")
@@ -50,19 +33,8 @@ rfbg = load_rfbg("checkpoints/rfbg_qknorm_ft_030500.pt", "cuda")
 sfbg = load_sfbg("checkpoints/sfbg_pre_020000.pt", "cuda")
 ```
 
-`scripts/x1_gen_core.sh` uses the RFBG weight from this directory, and the SFBG weight when
-`SFBG=1` is set. Override with
-the `RFBG_CKPT` and `SFBG_CKPT` environment variables.
+`--resume` in the training scripts starts from these weights with a new optimiser.
 
-## Notes on use
+## Licence
 
-**SFBG runs with `--sfbg-strength` 0.3, the default.** Below 1.0 it renoises the RFBG
-output to a mid-chain timestep and denoises from there, which is how RFBG itself is run.
-This checkpoint is meant to be used that way, not to generate segments from pure noise.
-
-**The audio and emotion conditioning pathway in RFBG is untrained.** `RFBGDenoiser`
-carries `audio_proj`, `emo_proj` and a per-block `aux_attn` for the partner's audio and
-emotion (paper Sec. 4.3), but no training stage supplied them, so those parameters are
-at their initialisation in this checkpoint and `scripts/x1_refine.py` passes `None` for
-both. The refinement conditions on the partner's visual window only. This is recorded
-in [`DOCS.md`](../DOCS.md).
+Non-commercial research use only; see [`LICENSE`](LICENSE).

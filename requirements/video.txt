@@ -1,6 +1,6 @@
 # Stages 3-6 (x1_faces, x1_video, x1_refine, x1_compose): portraits, talking
 # heads, IFBR refinement, composition and scoring.
-# Python 3.10.20. Versions as measured 2026-08-17.
+# Python 3.10.20. Tested versions.
 #
 # transformers and diffusers are held at the versions Hallo2 and Arc2Face were
 # validated against; newer releases change their APIs. numpy stays on 1.x here

@@ -1,5 +1,5 @@
 # Stage 2 (x1_tts.py): XTTS-v2 speech synthesis and timed dual tracks.
-# Python 3.11.15. Versions as measured 2026-08-17.
+# Python 3.11.15. Tested versions.
 # XTTS-v2 runs through coqui-tts, the maintained fork of https://github.com/coqui-ai/TTS.
 --extra-index-url https://download.pytorch.org/whl/cu128
 torch==2.11.0+cu128

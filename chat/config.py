@@ -36,7 +36,7 @@ class TDGConfig:
     temperature: float = 0.7
     max_output_tokens: int = 4096
     num_scripts: int = 1          # N: number of dialogue scripts to generate
-    total_turns: int = 8          # turns per conversation (paper 2026-07-01: each dialogue is 5-10 turns; dataset generation may vary within this range)
+    total_turns: int = 8          # turns per conversation (paper: 5-10)
     segment_min_turns: int = 5    # paper: each segment is 5-10 turns
     segment_max_turns: int = 10
     max_retries: int = 2          # retries when a segment fails to parse/validate

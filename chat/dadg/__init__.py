@@ -1,7 +1,8 @@
 """Dyadic Audio Dialogue Generation (paper Sec. 4.1-4.2).
 
 Organises a dialogue into per-speaker, interactive, emotion-aware, time-stamped
-audio units (the IAR block). Waveform synthesis (XTTS) is a later GPU phase.
+audio units (the IAR block). Waveforms are synthesised by
+``scripts/x1_tts.py``.
 """
 
 from .organise import active_speaker, build_audio_units, listener

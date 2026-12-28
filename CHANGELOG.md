@@ -8,7 +8,7 @@ The released weights are unchanged.
 
 Added
 
-- `DOCS.md`: training commands and data layout, what can be retrained, the sound-environment step, and the size of the evaluation set next to the paper's.
+- `DOCS.md`: training guide, sound environment and evaluation set.
 - `X1_TEXT_ARGS` for `x1_gen_core.sh`: extra arguments for stage 1, such as another language model.
 
 Changed
@@ -45,7 +45,7 @@ Changed
 - `fid_paired_gt.py manifest` stops with a message when no pair is found.
 - `train_rfbg.py --no-bf16` turns mixed precision off.
 - The requirement files name the PyTorch wheel index.
-- `DOCS.md`: more differences from the paper listed, what is not included, and what the FID references contain. `README.md`: stage 6 and `CLIP_SECS`.
+- `DOCS.md`: configuration, evaluation scope and FID references. `README.md`: stage 6 and `CLIP_SECS`.
 
 ## v1.1.0 (2026-12-22)
 

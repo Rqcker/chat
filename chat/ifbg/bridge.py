@@ -1,6 +1,6 @@
 """VAE bridge between pixel video and the SD1.5 latent space (paper Sec. 4.2/4.3).
 
-Hallo2 (the FaceTalk stand-in) generates in the Stable Diffusion 1.5 VAE latent
+Hallo2 (the talking-face backbone) generates in the Stable Diffusion 1.5 VAE latent
 space; SFBG/RFBG refine 4-channel latent videos of exactly that shape. This module
 encodes pixel frames -> latents for refinement and decodes refined latents back to
 frames, using the same `sd-vae-ft-mse` weights Hallo2 ships.

@@ -1,7 +1,7 @@
 """Identity-framing transform for FID/FVD reference building.
 
-Faithful standalone copy of `feathered_reframe` from x1_faces.py (kept separate so the
-proven generation script stays untouched): face scaled to ~55% of a 512 frame, blur-
+Faithful standalone copy of `feathered_reframe` from x1_faces.py (kept separate from the
+generation script): face scaled to ~55% of a 512 frame, blur-
 extended background, feathered paste. Generated eval videos inherit this framing from
 their identity images, so a fair FID/FVD reference must apply the SAME transform to the
 real reference frames (standard practice: e.g. FFHQ alignment is applied to both real
@@ -89,7 +89,7 @@ def measure_face_crop(rgb: np.ndarray, insightface_root: str,
     """Detect once -> stable square face-crop geometry, or None.
 
     One detection per video avoids framewise detector jitter and makes the face-FID
-    transform temporally stable and tractable for 46k-frame evals.
+    transform temporally stable.
     """
     face, off = detect_largest(rgb, insightface_root)
     if face is None:

@@ -1,17 +1,8 @@
-"""FID under the field's paired ground-truth protocol, alongside our existing one.
+"""Identity-matched FID.
 
-Why this exists. A FID reference of disjoint clips mixes identity coverage into the score.
-The published protocol removes that term by pairing. SadTalker, EDTalk and ARIG each report
-a ground-truth row at FID 0.000, which is only possible when the reference is the ground
-truth of the very clips being evaluated, so identity coverage, background and framing cancel
-by construction. SadTalker is the one fully specified protocol in the literature: "the 346
-videos' first 8-second video (around 70k frames in total)", FOMM face crop.
-
-This script builds that reference for our evaluation set. Every identity in it came from a
-real HDTF clip, and `x1_faces.py` logged which one ("HDTF identities: <i>.mp4, <j>.mp4").
-So the paired ground truth is recoverable exactly: for each generated side, take its own
-source HDTF clip, put it through the same reframe and the same Inception extractor, and
-score against that.
+`x1_faces.py` logs the HDTF clip behind each generated identity. This script builds a FID
+reference from those recordings, put through the same reframe and the same Inception
+extractor as the generated video.
 
 Three subcommands:
 
@@ -20,7 +11,7 @@ Three subcommands:
   build     featurise the paired ground-truth clips into a reference .npz.
   score     score generated video against that reference.
 
-The result is a second protocol, reported alongside the disjoint-reference one.
+Report the result next to the disjoint-reference FID, not in place of it.
 
 Run in the `video` conda env:
 
@@ -61,8 +52,7 @@ from reframe_utils import apply_reframe, measure_reframe  # noqa: E402
 IDENT_RE = re.compile(r"HDTF identities:\s*(\S+\.mp4),\s*(\S+\.mp4)")
 # Two ways to learn which clip a log belongs to. The array driver prints CID=, but the
 # per-clip chain logs do not, so fall back to the identity save path, which every log
-# carries because x1_faces.py prints it unconditionally. Using only CID= recovers 15 of
-# 93 clips; the save path recovers all of them.
+# carries because x1_faces.py prints it.
 CID_RE = re.compile(r"CID=(\S+)")
 SAVED_RE = re.compile(r"saved\s+\S*?/(clip_[A-Za-z0-9]+)/identity_[ij]\.png")
 
@@ -319,7 +309,7 @@ def cmd_build(args) -> None:
     if args.mode == "paired":
         print("NOTE: strictly paired. Each identity portrait is a frame of its own source "
               "clip, so this reference is partly circular and will read optimistically. "
-              "The held-out mode is the defensible number; report both.")
+              "Report the held-out mode as well.")
     if allf.shape[0] < 10000:
         print(f"NOTE: {allf.shape[0]} reference frames. Jayasumana et al. (CVPR 2024) put the "
               "threshold for a stable 2048-d covariance above 20,000, so this absolute value "

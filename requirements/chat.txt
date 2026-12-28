@@ -1,5 +1,5 @@
 # Stage 1 (x1_text.py): dialogue generation via a language-model API.
-# Python 3.11.15. Versions as measured 2026-08-17.
+# Python 3.11.15. Tested versions.
 # Install a torch wheel matching your CUDA version instead of this pin if needed.
 --extra-index-url https://download.pytorch.org/whl/cu128
 torch==2.11.0+cu128

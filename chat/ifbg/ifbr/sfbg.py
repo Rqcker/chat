@@ -135,9 +135,9 @@ class SFBG(nn.Module):
         """Generate a silent segment of `num_frames` frames. DDPM ancestral sampling
         (posterior mirrors `rfbg.RFBG.sample`).
 
-        strength >= 1.0 (default): full generation from noise, the original behaviour.
-        strength < 1.0 with `init` supplied: SDEdit, matching how `rfbg.RFBG.sample`
-        is actually run in production. The init segment is renoised to
+        strength >= 1.0 (default): full generation from noise.
+        strength < 1.0 with `init` supplied: SDEdit, as `rfbg.RFBG.sample`
+        is run by x1_refine.py. The init segment is renoised to
         ``round(strength * T) - 1`` and denoised from there, so the result stays on the
         manifold the init came from instead of being synthesised from scratch.
 

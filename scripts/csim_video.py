@@ -1,5 +1,5 @@
 """CSIM: identity similarity of generated video frames vs the source identity image
-(paper Table 1, CSIM = 0.85 target, higher better).
+(higher is better).
 
 Extracts the ArcFace (antelopev2/glintr100) embedding of the reference identity
 image and of every sampled generated frame, then reports the mean pairwise cosine

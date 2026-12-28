@@ -7,8 +7,7 @@ SilentDiff generates the silent segment between two talking segments (paper Sec.
   prev  = the window before it, next = the window after it (conditioning)
   identity = another frame latent of the SAME video
 This teaches the structural task (contextual in-betweening with identity
-preservation); true LISTENING behaviour needs dyadic data (REACT / CHAT-AVD),
-wired in a later stage. Run in the `video` conda env:
+preservation) without listener footage. Run in the `video` conda env:
 
   python scripts/train_sfbg.py --data <latents_dir> --out runs/sfbg_pre \
       [--steps 20000] [--batch 2] [--accum 4] [--frames 8] [--ctx-frames 8]

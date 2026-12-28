@@ -1,13 +1,10 @@
 """X1 step 4 (video env): per-speaker identity portrait + audio track -> talking-
-head video. This implements the paper's **TF** (talking face model, Sec. 4.3),
-which the paper describes as extending FaceTalk (`aneja2024facetalk`) without
-claiming to use its released code or weights. FaceTalk has no public pretrained
-checkpoint (verified at its official repo), so TF is realised here on the
-**Hallo2** backbone. Writes a per-speaker inference config (based on the smoke
-config) and invokes Hallo2's inference_long.py.
+head video. The paper's talking-face model TF (Sec. 4.1) is realised here on the
+**Hallo2** backbone. Writes a per-speaker inference config and invokes Hallo2's
+inference_long.py.
 
 Usage:
-  python scripts/x1_video.py --out x1_out --hallo2 <hallo2 repo dir> [--steps 20]
+  python scripts/x1_video.py --out x1_out --hallo2 <hallo2 repo dir> [--steps 40]
 Requires x1_out/identity_i.png, identity_j.png, track_i.wav, track_j.wav.
 """
 
@@ -118,8 +115,7 @@ def main() -> None:
     ap.add_argument("--hallo2", required=True, help="hallo2 repo dir")
     ap.add_argument("--steps", type=int, default=40)  # Hallo2's official inference_steps
     ap.add_argument("--cfg-scale", type=float, default=3.5)
-    # 1.5 rather than Hallo2's default of 1.0: raising the lip weight improved
-    # lip synchronisation without costing image quality in our own sweep.
+    # Hallo2's own default is 1.0.
     ap.add_argument("--lip-weight", type=float, default=1.5)
     ap.add_argument("--face-weight", type=float, default=1.0)
     ap.add_argument("--pose-weight", type=float, default=1.0)

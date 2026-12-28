@@ -1,8 +1,7 @@
 """Compute FVD (Frechet Video Distance) of generated videos vs a real reference
-(paper Table 1, target 365.03, lower better).
+(lower is better).
 
-Uses cd-fvd's standard Kinetics-I3D feature extractor, so the FVD values are
-comparable with the literature (the paper cites the same FVD, Unterthiner 2018).
+Uses cd-fvd's standard Kinetics-I3D feature extractor (Unterthiner et al., 2018).
 Each video is chunked into non-overlapping T-frame clips (I3D operates on clips,
 not single frames); clips are resized to a common size and fed as uint8
 (N, T, H, W, C), which is cd-fvd's expected format.

@@ -1,9 +1,9 @@
 """Interactive Facial Behaviour Refinement (paper Sec. 4.3).
 
 Blocks:
-    SFBG  Silent Facial Behaviour Generation           [architecture done; train on GPU]
-    RFBG  Responsive Facial Behaviour Generation        [architecture done; train on GPU]
-    TCR   Temporal Continuity Refinement                [done]
+    SFBG  Silent Facial Behaviour Generation
+    RFBG  Responsive Facial Behaviour Generation
+    TCR   Temporal Continuity Refinement
 """
 
 from .rfbg import RFBG, RFBGConfig

@@ -1,8 +1,7 @@
-"""LSE-C / LSE-D lip-sync error of a generated talking video (paper Table 1:
-LSE-C 6.89 higher-better, LSE-D 8.07 lower-better).
+"""LSE-C / LSE-D lip-sync error of a generated talking video (LSE-C: higher is
+better; LSE-D: lower is better).
 
-Uses the standard SyncNet (Chung & Zisserman), the same metric family the paper
-cites (prajwal2020lip / li2024latentsync), so the numbers are literature-comparable.
+Uses the standard SyncNet (Chung & Zisserman).
 LSE-D = min audio-video feature distance over +-vshift offsets; LSE-C = median-minus-min
 confidence. Default crop matches LatentSync's geometry (scale 1.4, biased toward
 mouth, eval/syncnet_detect.py:180,191-204). Use --crop none for a whole-frame resize.
@@ -108,7 +107,7 @@ def main():
                     default=os.environ.get("CHAT_SYNCNET_DIR", "syncnet_python"),
                     help="checkout of the SyncNet reference implementation "
                          "(https://github.com/joonson/syncnet_python) holding "
-                         "syncnet_v2.model; overridable with $CHAT_SYNCNET_DIR")
+                         "data/syncnet_v2.model; overridable with $CHAT_SYNCNET_DIR")
     ap.add_argument("--vshift", type=int, default=15)
     ap.add_argument("--batch-size", type=int, default=20)
     ap.add_argument("--device", default="cuda")

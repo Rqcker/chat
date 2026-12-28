@@ -22,7 +22,7 @@ conda create -n video python=3.10.20 && conda activate video && pip install -r r
 `pytest` is not in any of the three files. The unit tests need no network
 and no GPU, so install it separately when you want to run them.
 
-## What is deliberately not pinned here
+## PyTorch and third-party code
 
 `torch` is listed as the `+cu128` build actually used. Install the wheel that matches
 your CUDA version from https://pytorch.org rather than taking the pin literally, then
