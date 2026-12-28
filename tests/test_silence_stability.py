@@ -113,6 +113,14 @@ def test_short_silences_are_dropped():
         assert b - a >= 0.30 - 1e-9
 
 
+def test_a_short_back_channel_is_not_silence():
+    """Too short for SyncNet does not mean silent: the LSE gate drops it, the silence split must not."""
+    total = _make([(1, 2.0), (0, 2.0), (1, 0.5), (0, 2.0), (1, 2.0)], "bc")
+    assert len(LV.speech_segments(_key("bc"))) == 2
+    silent = SS.silent_segments(_key("bc"), total)
+    assert len(silent) == 2 and not any(a < 4.25 < b for a, b in silent)
+
+
 def test_all_speech_yields_no_silence():
     total = _make([(1, 8.0)], "t4")
     assert SS.silent_segments(_key("t4"), total) == []

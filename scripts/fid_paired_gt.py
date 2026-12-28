@@ -25,7 +25,7 @@ The result is a second protocol, reported alongside the disjoint-reference one.
 Run in the `video` conda env:
 
   python scripts/fid_paired_gt.py manifest --eval-dir <eval_dir> --logs-dir <eval_dir>/logs \
-      --clips-dir hdtf/clips_extracted/clips --out paired_gt_manifest.json
+      --clips-dir hdtf/clips_extracted/clips --out paired_gt_manifest.json --verify
   python scripts/fid_paired_gt.py build --manifest paired_gt_manifest.json \
       --out fid_ref_heldout.npz
   python scripts/fid_paired_gt.py score --ref fid_ref_heldout.npz \
@@ -249,6 +249,8 @@ def heldout_sources(man: dict, clips_dir: str, per_side: int, seed: int):
 
 def cmd_build(args) -> None:
     man = json.load(open(args.manifest, encoding="utf-8"))
+    if not man.get("verification") and not args.allow_unverified:
+        raise SystemExit("this manifest was never verified. Re-run `manifest --verify`, or pass --allow-unverified deliberately.")
     if man.get("verification"):
         bad = [c for c in man["verification"] if c["verdict"] != "match"]
         if bad and not args.allow_unverified:

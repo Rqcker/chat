@@ -39,6 +39,9 @@ def main() -> None:
     ap.add_argument("--api-key-env", default="DEEPSEEK_API_KEY")
     ap.add_argument("--model", default="deepseek-chat")
     ap.add_argument("--turns", type=int, default=8)  # paper: each conversation 5-10 turns
+    ap.add_argument("--iw-seed", type=int, default=None,
+                    help="seed of the back-channel draw; set one per dialogue to vary the back-channels "
+                         "(default: the configured seed)")
     args = ap.parse_args()
 
     cfg = Config()
@@ -64,7 +67,7 @@ def main() -> None:
     print(f"identity_j: {script.identity_j}")
 
     print("== IAR: organise + interactive words + LLM refine ==")
-    iws = sample_interactive_words(script.num_turns, cfg.iar.p_inter, seed=cfg.iar.seed + script.index)
+    iws = sample_interactive_words(script.num_turns, cfg.iar.p_inter, seed=cfg.iar.seed + script.index if args.iw_seed is None else args.iw_seed)
     units_i, units_j = build_audio_units(script, iws)
     plan = InteractiveAudioPlan(script_index=script.index, units_i=units_i, units_j=units_j)
     refinement = refine_dialogue(script, build_llm(cfg, role="iar"), cfg)

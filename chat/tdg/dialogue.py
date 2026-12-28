@@ -53,7 +53,7 @@ def parse_turns(raw_text: str, start_index: int, limit: Optional[int] = None) ->
             break
         if not isinstance(item, dict):
             continue
-        text = str(item.get("text", "")).strip()
+        text = str(item.get("text") or "").strip()
         if not text:
             continue
         k = start_index + offset

@@ -29,7 +29,7 @@ MIN_SEG = 1.2   # seconds; SyncNet needs a healthy window of frames
 PAD = 0.15      # seconds of context kept around each speech region
 
 
-def speech_segments(wav_path, thresh_frac=0.15):
+def speech_segments(wav_path, thresh_frac=0.15, min_seg=MIN_SEG):
     """RMS-gated speech regions of a wav -> [(start_s, end_s), ...].
 
     Threshold = thresh_frac * 95th-percentile RMS (robust to absolute level);
@@ -61,7 +61,7 @@ def speech_segments(wav_path, thresh_frac=0.15):
             merged[-1] = (merged[-1][0], max(merged[-1][1], b))
         else:
             merged.append((a, b))
-    return [(a, b) for a, b in merged if b - a >= MIN_SEG]
+    return [(a, b) for a, b in merged if b - a >= min_seg]
 
 
 def length_matched_segments(wav_path, thresh_frac=0.15):

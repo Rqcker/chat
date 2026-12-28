@@ -13,6 +13,7 @@ Requires x1_out/identity_i.png, identity_j.png, track_i.wav, track_j.wav.
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 
@@ -136,6 +137,9 @@ def main() -> None:
             f.write(TEMPLATE.format(image=image, audio=audio, steps=args.steps, cfg_scale=args.cfg_scale,
                                     pose_weight=args.pose_weight, face_weight=args.face_weight,
                                     lip_weight=args.lip_weight, save_path=save_path))
+        # Hallo2 joins every segment file it finds here, and the file names depend on the clip
+        # length: segments of an earlier, different run would end up inside the new video.
+        shutil.rmtree(os.path.join(save_path, f"identity_{side}", "seg_video"), ignore_errors=True)
         print(f"== Hallo2 for speaker {side} ==")
         proc = subprocess.run(
             [sys.executable, "scripts/inference_long.py", "--config", cfg_path],

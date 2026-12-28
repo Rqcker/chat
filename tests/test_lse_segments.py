@@ -163,5 +163,13 @@ def _run():
     return failures
 
 
+def test_memory_failure_is_not_skipped():
+    """A segment lost to a full GPU must stop the run."""
+    with open(os.path.join(CODE_ROOT, "scripts", "lse_video.py"), encoding="utf-8") as f:
+        source = f.read()
+    handler = source[source.index("except Exception as exc:"):source.index("rows.append(np.asarray(dists))")]
+    assert "OutOfMemoryError" in handler and handler.index("raise") < handler.index("skipped")
+
+
 if __name__ == "__main__":
     sys.exit(1 if _run() else 0)

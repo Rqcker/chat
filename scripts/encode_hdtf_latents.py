@@ -83,7 +83,7 @@ def main() -> None:
             done += 1
         except Exception as exc:  # noqa: BLE001 - one corrupt clip must not kill the run
             failed += 1
-            print(f"  FAIL {stem}: {exc}", flush=True)
+            print(f"  FAIL {path}: {exc}", flush=True)
         if (idx + 1) % 100 == 0:
             print(f"  {idx + 1}/{len(clips)} (done {done}, skipped {skipped}, failed {failed})",
                   flush=True)

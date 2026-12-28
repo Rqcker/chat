@@ -88,6 +88,11 @@ class LatentWindows(torch.utils.data.Dataset):
         return x0, init, partner, identity
 
 
+def own_random_numbers(_worker: int) -> None:
+    """Give each loader worker its own random generator."""
+    torch.utils.data.get_worker_info().dataset.rng = random.Random(torch.initial_seed())
+
+
 class PairedWindows(torch.utils.data.Dataset):
     """TRUE-RESPONSE pairs from dyadic latents (NoXI: session/Expert_video|Novice_video/k.pt).
 
@@ -312,7 +317,8 @@ def main() -> None:
         ds = LatentWindows(args.data, **kwargs)
         print(f"dataset: {len(ds)} clips")
     dl = torch.utils.data.DataLoader(ds, batch_size=args.batch, shuffle=True,
-                                     num_workers=args.num_workers, drop_last=True, persistent_workers=True)
+                                     num_workers=args.num_workers, drop_last=True, persistent_workers=args.num_workers > 0,
+                                     worker_init_fn=own_random_numbers)
 
     cfg = RFBGConfig(qk_norm=args.qk_norm)
     if args.tiny:
@@ -382,6 +388,8 @@ def main() -> None:
                               enabled=(args.bf16 and args.device == "cuda"))
     model.train()
     step = start_step
+    if start_step:
+        torch.manual_seed(args.seed + start_step)  # a resumed run continues with new draws
     it = iter(dl)
     t0 = time.time()
     running = 0.0
@@ -407,6 +415,8 @@ def main() -> None:
                                            wrong_partner=wrong, contrast_weight=args.contrast_weight,
                                            contrast_margin=args.contrast_margin) / args.accum
             raw = float(loss.detach()) * args.accum
+            if not torch.isfinite(loss.detach()):   # one step on it would turn every weight into NaN
+                raise SystemExit(f"step {step}: the loss is not finite; look for a damaged latent file")
             is_spike = (args.spike_factor > 0 and loss_ema is not None and step > 200
                         and raw > args.spike_factor * loss_ema)
             # EMA updates UNCONDITIONALLY (even on batches we're about to skip) so it tracks

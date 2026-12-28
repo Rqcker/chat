@@ -18,6 +18,9 @@
 # have measured another. Block order here is RFBG -> SFBG -> TCR; see DOCS.md.
 # Set REFINE=0 to run the talking-face backbone alone, for comparison.
 #
+# IW_SEED (default unset): seed of the back-channel draw. Set one per dialogue to vary the
+# back-channels between dialogues.
+#
 # Usage: bash scripts/x1_gen_core.sh "<scene prompt>" <out_dir> [seed]
 # Locations come from the environment, each with a fresh-clone default:
 #   CHAT_CODE        this repository            (default: the script's own repo root)
@@ -57,7 +60,7 @@ source "$CONDA_SH"
 
 echo "=========== [1/5] text (chat env) ==========="
 conda activate chat
-python "$CODE/scripts/x1_text.py" --prompt "$PROMPT" --out "$OUT" --turns 8
+python "$CODE/scripts/x1_text.py" --prompt "$PROMPT" --out "$OUT" --turns 8 ${IW_SEED:+--iw-seed "$IW_SEED"}
 
 echo "=========== [2/5] tts (tts env) ==========="
 conda deactivate; conda activate tts
@@ -94,7 +97,8 @@ echo "=========== truncate per-side tracks to ${CLIP_SECS}s (standard eval-clip 
 for s in i j; do
   for f in "$OUT/track_${s}.wav" "$OUT/track_${s}_24k.wav"; do
     if [ -f "$f" ]; then
-      ffmpeg -y -loglevel error -i "$f" -t "$CLIP_SECS" "$f.cut.wav" && mv "$f.cut.wav" "$f"
+      ffmpeg -nostdin -y -loglevel error -i "$f" -t "$CLIP_SECS" "$f.cut.wav"   # own line: set -e must see a failure
+      mv "$f.cut.wav" "$f"
       echo "  truncated $(basename "$f") -> ${CLIP_SECS}s"
     fi
   done
@@ -109,15 +113,15 @@ if [ "${REFINE:-1}" = "1" ]; then
   # refined number was produced with.
   RFBG_CKPT="${RFBG_CKPT:-$CODE/checkpoints/rfbg_qknorm_ft_030500.pt}"
   VAE="${CHAT_VAE:-$HALLO2/pretrained_models/sd-vae-ft-mse}"
-  SFBG_ARGS=""
+  SFBG_ARGS=()
   if [ "${SFBG:-0}" = "1" ]; then
     SFBG_CKPT="${SFBG_CKPT:-$CODE/checkpoints/sfbg_pre_020000.pt}"
     SFBG_STRENGTH="${SFBG_STRENGTH:-0.3}"
-    SFBG_ARGS="--sfbg-ckpt $SFBG_CKPT --sfbg-strength $SFBG_STRENGTH --out-suffix _sfbg"
+    SFBG_ARGS=(--sfbg-ckpt "$SFBG_CKPT" --sfbg-strength "$SFBG_STRENGTH" --out-suffix _sfbg)
     echo "  SFBG enabled: $SFBG_CKPT strength=$SFBG_STRENGTH"
   fi
   python -u "$CODE/scripts/x1_refine.py" --x1-dir "$OUT" \
-    --rfbg-ckpt "$RFBG_CKPT" --vae "$VAE" --sides i j $SFBG_ARGS
+    --rfbg-ckpt "$RFBG_CKPT" --vae "$VAE" --sides i j ${SFBG_ARGS[@]+"${SFBG_ARGS[@]}"}
   if [ "${SFBG:-0}" = "1" ]; then
     echo "X1_REFINE_COMPLETE -> $OUT/video_refined_i_sfbg.mp4 + video_refined_j_sfbg.mp4 (full IFBR: RFBG+SFBG+TCR)"
   else

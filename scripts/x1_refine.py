@@ -86,7 +86,8 @@ def _silent_segment_mask(audio_path, n_frames, fps=25.0, frames_per_seg=16,
     from lse_video import speech_segments
 
     duration = n_frames / fps if fps > 0 else 0.0
-    speech = speech_segments(audio_path, thresh_frac=thresh_frac)
+    # min_seg=0: speech too short for SyncNet (a 0.5 s back-channel) is still not silence.
+    speech = speech_segments(audio_path, thresh_frac=thresh_frac, min_seg=0)
 
     # Build a per-frame speech boolean
     is_speech = np.zeros(n_frames, dtype=bool)

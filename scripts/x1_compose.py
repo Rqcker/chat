@@ -19,11 +19,24 @@ CODE_ROOT = os.path.dirname(HERE)
 sys.path.insert(0, CODE_ROOT)
 
 
+def speech_rms(x: np.ndarray, sr: int) -> float:
+    """RMS over the 50 ms windows that hold speech. Over the whole track, the speaker who talks
+    less would count as quieter and be turned up."""
+    hop = sr // 20
+    if len(x) < hop:
+        return float(np.sqrt(np.mean(x**2)) + 1e-9)
+    power = np.mean(x[: len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1)
+    return float(np.sqrt(np.mean(power[power >= (0.15**2) * power.max()])) + 1e-9)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--insightface-root", required=True)
     ap.add_argument("--frames-per-video", type=int, default=16)
+    ap.add_argument("--video-name", default=None,
+                    help="stem of the videos to use, e.g. video_refined for {stem}_i.mp4 and {stem}_j.mp4 "
+                         "(default: video_sr if it exists, else video)")
     args = ap.parse_args()
 
     out = os.path.abspath(args.out)
@@ -31,6 +44,11 @@ def main() -> None:
     from moviepy.editor import AudioFileClip, VideoFileClip, clips_array
 
     def pick(side: str) -> str:
+        if args.video_name:
+            path = os.path.join(out, f"{args.video_name}_{side}.mp4")
+            if not os.path.isfile(path):
+                raise SystemExit(f"missing {path}")
+            return path
         sr = os.path.join(out, f"video_sr_{side}.mp4")  # prefer the CodeFormer SR output
         return sr if os.path.isfile(sr) else os.path.join(out, f"video_{side}.mp4")
 
@@ -45,9 +63,9 @@ def main() -> None:
     n = max(len(wi), len(wj))
     wi = np.pad(wi, (0, n - len(wi)))
     wj = np.pad(wj, (0, n - len(wj)))
-    rms = lambda x: float(np.sqrt(np.mean(x**2)) + 1e-9)  # noqa: E731
-    target = max(rms(wi), rms(wj))
-    wi, wj = wi * (target / rms(wi)), wj * (target / rms(wj))
+    li, lj = speech_rms(wi, sr_i), speech_rms(wj, sr_i)
+    if min(li, lj) > 1e-6:  # a side without any sound is left alone
+        wi, wj = wi * (max(li, lj) / li), wj * (max(li, lj) / lj)
     stereo = np.stack([0.75 * wi + 0.25 * wj, 0.25 * wi + 0.75 * wj], axis=1)
     peak = float(np.abs(stereo).max())
     if peak > 0.95:
@@ -55,6 +73,7 @@ def main() -> None:
     mix_path = os.path.join(out, "mix_stereo.wav")
     sf.write(mix_path, stereo, sr_i)
 
+    print(f"videos: {pick('i')}, {pick('j')}")
     vi = VideoFileClip(pick("i"))
     vj = VideoFileClip(pick("j"))
     amix = AudioFileClip(mix_path)

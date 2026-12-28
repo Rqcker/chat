@@ -6,7 +6,18 @@ Versions follow [semantic versioning](https://semver.org).
 
 The released weights are unchanged.
 
+Added
+
+- `x1_text.py --iw-seed`, and `IW_SEED` for `x1_gen_core.sh`: seed of the back-channel draw, so that dialogues can differ.
+- `x1_compose.py --video-name`: choose which videos are joined.
+
 Changed
+
+- `train_rfbg.py` and `train_sfbg.py`: every data-loader worker has its own random generator, a resumed run continues with new draws, and training stops if the loss is not finite.
+- `x1_compose.py` matches the loudness of the two speakers on their speech only.
+- `x1_refine.py` and `silence_stability.py` count short back-channels as speech.
+- `x1_video.py` removes the segments of an earlier run before it starts.
+- `fid_paired_gt.py build` asks for a verified manifest, or `--allow-unverified`.
 
 - `x1_faces.py --hdtf-dir` draws the two people of a dyad from two different HDTF speakers. Some seeds therefore give another second person.
 - `lse_video.py --speech-only` marks a side without speech with `NO_SPEECH = 1`, and stops when the GPU runs out of memory instead of leaving segments out.

@@ -30,6 +30,11 @@ import torch  # noqa: E402
 from chat.ifbg.ifbr.sfbg import SFBG, SFBGConfig  # noqa: E402
 
 
+def own_random_numbers(_worker: int) -> None:
+    """Give each loader worker its own random generator."""
+    torch.utils.data.get_worker_info().dataset.rng = random.Random(torch.initial_seed())
+
+
 class TripleWindows(torch.utils.data.Dataset):
     """Contiguous (prev, x0, next, identity) triples from per-clip latent files."""
 
@@ -85,7 +90,8 @@ def main() -> None:
     ds = TripleWindows(args.data, frames=args.frames, ctx_frames=args.ctx_frames, seed=args.seed)
     print(f"dataset: {len(ds)} clips")
     dl = torch.utils.data.DataLoader(ds, batch_size=args.batch, shuffle=True,
-                                     num_workers=2, drop_last=True, persistent_workers=True)
+                                     num_workers=2, drop_last=True, persistent_workers=True,
+                                     worker_init_fn=own_random_numbers)
 
     cfg = SFBGConfig()
     if args.tiny:
@@ -122,6 +128,8 @@ def main() -> None:
                               enabled=(args.device == "cuda"))
     model.train()
     step = start_step
+    if start_step:
+        torch.manual_seed(args.seed + start_step)  # a resumed run continues with new draws
     it = iter(dl)
     t0 = time.time()
     running = 0.0
@@ -137,6 +145,8 @@ def main() -> None:
             nxt, identity = nxt.to(args.device), identity.to(args.device)
             with autocast:
                 loss = model.training_loss(x0, prev, nxt, identity) / args.accum
+            if not torch.isfinite(loss.detach()):   # one step on it would turn every weight into NaN
+                raise SystemExit(f"step {step}: the loss is not finite; look for a damaged latent file")
             loss.backward()
             running += float(loss.detach())
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)

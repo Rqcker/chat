@@ -60,7 +60,8 @@ def silent_segments(wav_path, duration, thresh_frac=0.15, min_silence=MIN_SILENC
     project was scored under. Segments shorter than `min_silence` are dropped, following
     THEval's 300 ms floor.
     """
-    speech = speech_segments(wav_path, thresh_frac=thresh_frac)
+    # min_seg=0: speech too short for SyncNet (a 0.5 s back-channel) is still not silence.
+    speech = speech_segments(wav_path, thresh_frac=thresh_frac, min_seg=0)
     out, cursor = [], 0.0
     for a, b in speech:
         if a - cursor >= min_silence:
