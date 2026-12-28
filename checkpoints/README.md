@@ -1,6 +1,6 @@
 # Released IFBR weights
 
-The two weights the Interactive Facial Behaviour Refinement stage needs. Stage 5
+The weights for the Interactive Facial Behaviour Refinement stage: RFBG is required, SFBG is optional. Stage 5
 (`scripts/x1_refine.py`) takes `--rfbg-ckpt` as a required argument, so without
 `rfbg_qknorm_ft_030500.pt` the refinement block cannot run at all and the pipeline
 reduces to the talking-face backbone on its own.
@@ -24,7 +24,8 @@ before release, which is what makes them 13 MB and 5.3 MB rather than 25 MB and 
 `train_rfbg.py --resume` and `train_sfbg.py --resume` detect the absence and continue
 from the weights with a fresh optimiser, restarting the step counter.
 
-`T=50` is the paper's denoising-step count (Sec. 5.1). Check a download with
+`T=50` is the paper's denoising-step count (Sec. 5.1); at the default strength of 0.5, RFBG
+runs the last 25 of these steps. Check a download with
 `shasum -a 256 checkpoints/*.pt`.
 
 ## What these are, precisely
@@ -49,10 +50,11 @@ rfbg = load_rfbg("checkpoints/rfbg_qknorm_ft_030500.pt", "cuda")
 sfbg = load_sfbg("checkpoints/sfbg_pre_020000.pt", "cuda")
 ```
 
-`scripts/x1_gen_core.sh` picks both up from this directory by default. Override with
+`scripts/x1_gen_core.sh` uses the RFBG weight from this directory, and the SFBG weight when
+`SFBG=1` is set. Override with
 the `RFBG_CKPT` and `SFBG_CKPT` environment variables.
 
-## Two things worth knowing before you use them
+## Notes on use
 
 **SFBG runs with `--sfbg-strength` 0.3, the default.** Below 1.0 it renoises the RFBG
 output to a mid-chain timestep and denoises from there, which is how RFBG itself is run.

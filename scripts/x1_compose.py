@@ -29,31 +29,39 @@ def speech_rms(x: np.ndarray, sr: int) -> float:
     return float(np.sqrt(np.mean(power[power >= (0.15**2) * power.max()])) + 1e-9)
 
 
+def choose_pair(out: str, name: str = "") -> "tuple[str, str]":
+    """Paths of the two videos to join. Both sides come from one name, so that a refined side is
+    never joined with an unrefined one. ``{side}`` in the name marks where i or j goes."""
+    def paths(n: str) -> "tuple[str, str]":
+        n = n if "{side}" in n else n + "_{side}"
+        return tuple(os.path.join(out, n.replace("{side}", s) + ".mp4") for s in "ij")
+
+    names = [name] if name else ["video_refined", "video_refined_{side}_sfbg", "video_sr", "video"]
+    found = [p for p in map(paths, names) if all(map(os.path.isfile, p))]
+    refined = [p for p in found if "video_refined" in os.path.basename(p[0])]
+    if refined:  # with and without SFBG in one folder: take the later run
+        return max(refined, key=lambda p: os.path.getmtime(p[0]))
+    if found:
+        return found[0]
+    raise SystemExit(f"missing {' or '.join(paths(names[-1]))}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--insightface-root", required=True)
     ap.add_argument("--frames-per-video", type=int, default=16)
     ap.add_argument("--video-name", default=None,
-                    help="stem of the videos to use, e.g. video_refined for {stem}_i.mp4 and {stem}_j.mp4 "
-                         "(default: the first that exists of video_refined, video_sr, video)")
+                    help="videos to use, e.g. video_refined for video_refined_i.mp4 and video_refined_j.mp4, "
+                         "or 'video_refined_{side}_sfbg' (default: the "
+                         "latest refined pair, else video_sr, else video)")
     args = ap.parse_args()
 
     out = os.path.abspath(args.out)
     import soundfile as sf
     from moviepy.editor import AudioFileClip, VideoFileClip, clips_array
 
-    # one stem for both sides, so that a refined side is never joined with an unrefined one
-    stem = next((s for s in ("video_refined", "video_sr")
-                 if all(os.path.isfile(os.path.join(out, f"{s}_{x}.mp4")) for x in "ij")), "video")
-
-    def pick(side: str) -> str:
-        if args.video_name:
-            path = os.path.join(out, f"{args.video_name}_{side}.mp4")
-            if not os.path.isfile(path):
-                raise SystemExit(f"missing {path}")
-            return path
-        return os.path.join(out, f"{stem}_{side}.mp4")
+    videos = dict(zip("ij", choose_pair(out, args.video_name or "")))
 
     def pick_track(side: str) -> str:
         hq = os.path.join(out, f"track_{side}_24k.wav")  # prefer the native-rate mix track
@@ -76,9 +84,9 @@ def main() -> None:
     mix_path = os.path.join(out, "mix_stereo.wav")
     sf.write(mix_path, stereo, sr_i)
 
-    print(f"videos: {pick('i')}, {pick('j')}")
-    vi = VideoFileClip(pick("i"))
-    vj = VideoFileClip(pick("j"))
+    print(f"videos: {videos['i']}, {videos['j']}")
+    vi = VideoFileClip(videos["i"])
+    vj = VideoFileClip(videos["j"])
     amix = AudioFileClip(mix_path)
     # clamp to the shortest stream minus an epsilon: moviepy raises if audio is
     # read past its decoded duration (video is often a frame or two longer)
@@ -102,7 +110,7 @@ def main() -> None:
     ext = ArcFaceExtractor(root=args.insightface_root)
     for side in ("i", "j"):
         ref = ext.embed_frame(np.array(Image.open(os.path.join(out, f"identity_{side}.png")).convert("RGB")))
-        frames = video_frames_uint8(pick(side), args.frames_per_video)
+        frames = video_frames_uint8(videos[side], args.frames_per_video)
         embs, skipped = ext.embed_frames(frames)
         csim = identity_similarity(embs, np.tile(ref, (embs.shape[0], 1)))
         print(f"CSIM speaker {side}: {csim:.4f} ({embs.shape[0]} faces, {skipped} skipped)")

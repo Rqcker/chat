@@ -39,7 +39,9 @@ def main() -> None:
     ap.add_argument("--clips", required=True)
     ap.add_argument("--vae", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--limit", type=int, default=2000, help="number of clips to encode")
+    ap.add_argument("--limit", type=int, default=None,
+                    help="number of clips to encode (default 2000; all clips with --preserve-tree, "
+                         "because a random subset would break pairs)")
     ap.add_argument("--seed", type=int, default=0, help="random subset selection seed")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--max-frames", type=int, default=0,
@@ -54,11 +56,13 @@ def main() -> None:
     )
     rng = random.Random(args.seed)
     rng.shuffle(clips)
-    clips = clips[: args.limit]
+    limit = args.limit if args.limit is not None else (None if args.preserve_tree else 2000)
+    clips = clips[:limit]
     print(f"encoding {len(clips)} clips -> {args.out}")
 
     vae = load_vae(args.vae, device="cuda")
     done = skipped = failed = 0
+    warned = False
     for idx, path in enumerate(clips):
         if args.preserve_tree:
             rel = os.path.relpath(path, args.clips)
@@ -74,6 +78,10 @@ def main() -> None:
             frames = torch.from_numpy(read_frames(path))
             if args.max_frames and frames.shape[0] > args.max_frames:
                 frames = frames[: args.max_frames]
+            if frames.shape[-1] != frames.shape[-2] and not warned:
+                warned = True
+                print(f"  WARNING {path} is not square: it is stretched to 512x512. "
+                      "Use square face crops at 25 fps.", flush=True)
             if frames.shape[-1] != 512 or frames.shape[-2] != 512:
                 frames = torch.nn.functional.interpolate(frames, size=(512, 512),
                                                          mode="bilinear", align_corners=False)

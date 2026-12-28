@@ -1,15 +1,16 @@
 # CHAT: implementation notes
 
 Implementation notes for the CHAT reference implementation (ECCV 2026). The
-default configuration follows the paper's method; the table below records where
-the implementation differs from the paper's description, and
-everything beyond the paper is off unless you switch it on.
+default configuration follows the structure of the paper's method. The first table
+records where the implementation differs from the paper's description; the second
+lists additions to the paper and their defaults.
 
 [`CHANGELOG.md`](CHANGELOG.md) records what each version changes.
 
 **Contents**
 
 - [Implementation against the paper](#implementation-against-the-paper)
+- [Training](#training)
 - [Beyond the paper](#beyond-the-paper)
 - [Evaluation](#evaluation)
 - [Third-party components](#third-party-components)
@@ -24,34 +25,36 @@ everything beyond the paper is off unless you switch it on.
 | Talking-face model TF extends FaceTalk | Hallo2, used frozen | on |
 | SFBG and RFBG pre-trained on HDTF and REACT 2024 | SFBG on HDTF; RFBG on HDTF cold start, then a NoXI dyadic fine-tune | on |
 | TF, SFBG and RFBG jointly optimised end to end | trained separately; no joint stage | on |
-| RFBG conditions on the partner's audio and emotion | audio and emotion inputs implemented; the released weight conditions on the partner's visual window | visual window |
+| RFBG conditions on the partner's audio and emotion | audio and emotion inputs implemented but not trained; the released weight conditions on the partner's visual window | visual window |
 | IAR latent `z = TFM-C + TFM-E` conditions the synthesiser | implemented and unit-tested; not called by the default pipeline | available |
 | Speech features concatenated with emotion and injected into TF | not applicable: Hallo2 takes speech only | none |
-| ID-txt converted to a synthetic face image | implemented (`x1_faces.py --script`); the default path uses an HDTF frame | available |
+| ID-txt converted to a synthetic face image | implemented (`x1_faces.py --script`); with an HDTF folder, the default path uses an HDTF frame instead | available |
 | IFBR order SFBG → RFBG → TCR | RFBG → SFBG → TCR | SFBG off by default |
 | TCR with W = 10 over 100-frame segments | W = 4 over 16-frame segments | on |
 | RFBG conditions on the partner from turn k-1 to k+1 | the partner's previous, current and next 16-frame segments | on |
 | RFBG samples from noise | starts from the backbone's segment at `--strength 0.5`, the second half of the schedule; `--strength 1` samples from noise | on |
-| Emotion conditions the synthesised speech | its rate, pitch and energy controls are applied to XTTS-v2; the category itself is used only with `--emo-route` | on |
+| Emotion conditions the synthesised speech | rate, pitch and energy are applied to the XTTS-v2 speech, and pauses set the gaps between turns; the category is used only with `--emo-ref-dir` or `--emo-route` | on |
+| Sound environment conditions the speech synthesiser | added after synthesis as a light reverb on the 24 kHz mix track | on |
 | Back-channels drawn at random | drawn from a fixed seed; set `IW_SEED` per dialogue to vary them | fixed seed |
 | LLMs in TDG and DADG are Gemini | package default is Gemini; the pipeline script defaults to DeepSeek | on |
 | Multi-scale conditions upsampled before injection | native-resolution tokens with a key-padding mask | on |
-| Audio and emotion injected at the first denoising step | injected at every step, following the paper's equation | on |
+| Audio and emotion injected at the first denoising step | at every step where supplied, following the paper's equation; the default pipeline supplies neither | not used |
 
 Notes on three of these:
 
 - **Training.** `train_rfbg.py` and `train_sfbg.py` train their modules
   separately. TF is a frozen third-party checkpoint.
 - **RFBG conditioning.** `RFBGDenoiser` includes `audio_proj`, `emo_proj` and a
-  per-block `aux_attn` for the partner's audio and emotion. The released weight
-  conditions on the partner's visual window.
-- **Identity.** The default path takes the identity frame from HDTF. For the
+  per-block `aux_attn` for the partner's audio and emotion. These layers are untrained in
+  the released weight, which conditions on the partner's visual window.
+- **Identity.** With an HDTF folder, the default path takes the identity frame from HDTF; without one, it uses the descriptors. For the
   paper's descriptor path, run `x1_faces.py --script script.json --out <dir>` with
-  no `--hdtf-dir`; it generates six candidates per speaker and keeps the one with the
-  highest suitability score. With `--hdtf-dir` set, `--generate` drives Arc2Face
+  no `--hdtf-dir`; it generates six reference faces per speaker and keeps the best, then
+  six Arc2Face portraits from it and keeps the best. With `--hdtf-dir` set, `--generate` drives Arc2Face
   from the embedding of a real frame.
 
-Training scale: RFBG holds 1,707,836 trainable parameters and SFBG 1,375,492.
+Model size: RFBG holds 1,707,836 parameters, of which 279,552 belong to the audio and
+emotion cross-attention, and SFBG 1,375,492.
 
 To use the paper's language model, both the provider and the endpoint must be set:
 
@@ -60,6 +63,29 @@ python3 scripts/x1_text.py --prompt "..." --out x1_out \
     --provider gemini --api-key-env GEMINI_API_KEY --model gemini-2.5-flash \
     --endpoint https://generativelanguage.googleapis.com/v1beta/models
 ```
+
+## Training
+
+RFBG (visual conditioning) and SFBG can be trained with your own copies of HDTF and NoXI.
+Clips are square face crops at 25 fps. Paired data is laid out as
+`<session>/Expert_video/<k>.mp4` and `<session>/Novice_video/<k>.mp4`, with the same `<k>`
+for the two sides of one moment. Run in the `video` environment:
+
+```bash
+python scripts/encode_hdtf_latents.py --clips <hdtf_clips> --vae <sd-vae-ft-mse> --out <hdtf_latents>
+python scripts/encode_hdtf_latents.py --clips <noxi_clips> --vae <sd-vae-ft-mse> --out <noxi_latents> --preserve-tree
+python scripts/train_rfbg.py --data <hdtf_latents> --out runs/rfbg --qk-norm --steps 20000
+python scripts/train_rfbg.py --data <noxi_latents> --out runs/rfbg_ft --paired \
+    --resume <runs/rfbg checkpoint> --resume-weights-only
+python scripts/train_sfbg.py --data <hdtf_latents> --out runs/sfbg --frames 16
+```
+
+These commands train new weights; they do not recreate the released files exactly. There is
+no script for the audio and emotion inputs of RFBG, for joint training, or for Hallo2.
+With `--paired`, the partner window is centred on the target segment, as at inference, when
+the lengths of the two clips differ by at most `--frames`; otherwise it is placed by relative position. For
+the released weight it was placed by relative position in the clip. SFBG trains on the frames
+next to the target; at inference its context is the nearest segment with speech.
 
 ## Beyond the paper
 
@@ -74,7 +100,7 @@ python3 scripts/x1_text.py --prompt "..." --out x1_out \
 | SFBG architecture: RFBG's block in place of Hallo3's | not a flag | always |
 | Emotion-matched reference cloning | `--emo-ref-dir` | `None`, off |
 | Per-class text-to-speech routing | `--emo-route` | off |
-| Back-channel spans its own audio instead of 0.5 s | `--iw-span audio` (`x1_tts.py`) | `fixed`, off |
+| Back-channel trimmed of silence, and its planned span set from its audio instead of 0.5 s | `--iw-span audio` (`x1_tts.py`) | `fixed`, off |
 | bfloat16 autocast for RFBG sampling | `--bf16` (`x1_refine.py`) | off |
 | Lip-sync post-processing (LatentSync-1.6) | external; no runner ships here | not applied |
 
@@ -92,7 +118,8 @@ Two of these need care:
 FID, FVD and lip-sync scores depend on the reference set, the crop and the speech
 rule. Report each number together with its settings.
 
-The evaluation set is 93 dyadic clips, 186 sides, generated by
+The evaluation set for this code is 93 dyadic clips, 186 sides; the paper evaluates 1000
+generated dialogues, so scores from the two sets are not directly comparable. The 93 clips are generated by
 `scripts/x1_gen_core.sh` with a different identity seed per clip, each truncated
 to ten seconds (`CLIP_SECS=10`). `video_refined_{i,j}.mp4` is the default subject;
 `video_{i,j}.mp4` is the backbone-only stem.
@@ -156,9 +183,8 @@ A side without a stretch of speech of at least 1.2 s is scored as a whole and ma
 Three settings decide the number: the crop (`--crop s3fd --crop-scale 1.4
 --crop-vbias 0.1429`, the geometry of the implementation the paper cites), speech
 gating (`--speech-only`, an RMS gate at `thresh_frac=0.15` of the 95th-percentile
-RMS), and the offset search (`--vshift 15`). `scripts/x1_refine.py` reuses
-`lse_video.speech_segments`, so the SFBG split and the lip-sync figures share one
-definition of speech.
+RMS), and the offset search (`--vshift 15`). `scripts/x1_refine.py` uses the same RMS
+gate for the SFBG split, but also counts stretches shorter than 1.2 s as speech.
 
 **CSIM.**
 
@@ -199,7 +225,7 @@ licence.
 |---|---|---|
 | Hallo2 | stage 4 | https://github.com/fudan-generative-vision/hallo2 |
 | Arc2Face | stage 3 | https://github.com/foivospar/Arc2Face |
-| XTTS-v2 | stage 2 | https://github.com/coqui-ai/TTS |
+| XTTS-v2 | stage 2 | https://github.com/idiap/coqui-ai-TTS (`coqui-tts`) |
 | insightface | stages 3 and 6 | https://github.com/deepinsight/insightface |
 | SyncNet | lip-sync evaluation | https://github.com/joonson/syncnet_python |
 | F5-TTS-Emotional-CFG | stage 2, only with `--emo-route` | https://github.com/RaduBolbo/F5-TTS-Emotional-CFG |

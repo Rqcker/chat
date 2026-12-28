@@ -4,7 +4,7 @@ The pipeline runs in three separate environments because their dependencies conf
 stage 1 needs only the language-model client, stage 2 needs the speech stack, and
 stages 3 to 6 need the video stack. Do not merge them into one environment.
 
-Every version below was read from a working installation. They are tested versions, not a
+Every version was read from a working installation, except where a comment says otherwise. They are tested versions, not a
 minimum-supported range.
 
 | file | env | stages | Python |
@@ -28,15 +28,17 @@ and no GPU, so install it separately when you want to run them.
 your CUDA version from https://pytorch.org rather than taking the pin literally, then
 install the rest of the file.
 
-The third-party checkouts (Hallo2, Arc2Face, XTTS-v2, and optionally
-F5-TTS-Emotional-CFG) are not pip dependencies. Install them from their own repositories
-as the README describes; each carries its own licence.
+The third-party checkouts (Hallo2, Arc2Face, SyncNet, and optionally
+F5-TTS-Emotional-CFG) are not pip dependencies. Clone them from the repositories listed in
+[`DOCS.md`](../DOCS.md#third-party-components) and download their weights as each one
+describes; each carries its own licence. `video.txt` holds the Python
+packages that Hallo2, Arc2Face and SyncNet import here. The XTTS-v2 weights are downloaded by `coqui-tts` after you accept their licence.
 
 ## Tested hardware
 
 NVIDIA GPUs with 16 GB of memory, CUDA 12.8.
 
-The seed argument to `x1_gen_core.sh` fixes identity sampling only. Stages 4 and 5
-draw their diffusion noise from the ambient torch state, so two runs of the same
-prompt differ, and diffusion sampling is in any case not bit-exact across GPU
-models.
+The seed argument to `x1_gen_core.sh` fixes identity sampling only. Hallo2 (stage 4) sets
+its own fixed seed. The language model, XTTS-v2 and stage 5 are not seeded by the script,
+so two runs of the same prompt differ; `x1_refine.py --seed` fixes stage 5. Diffusion
+sampling is not bit-exact across GPU models.

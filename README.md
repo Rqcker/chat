@@ -44,7 +44,7 @@ Siyang Song<sup>8,&dagger;</sup>
 [![Project Page](https://img.shields.io/badge/Project-Page-1a73e8.svg)](https://junhaosong.com/chat/)
 [![Video](https://img.shields.io/badge/YouTube-Video-ff0000.svg)](https://youtu.be/9C436tP0OEA)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v1.1.1-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.1.1)
+[![Version](https://img.shields.io/badge/release-v1.1.2-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.1.2)
 
 </div>
 
@@ -84,7 +84,8 @@ of 5–10 turns plus a textual identity descriptor per speaker. **DADG** synthes
 the two speech tracks and lays them on one shared timeline, with **IAR** adding
 per-sentence emotion, prosody and interactive back-channels. **IFBG** renders both
 faces, and **IFBR** refines them: RFBG conditions each speaker's window on the
-partner's, SFBG fills silent segments, and TCR blends segment boundaries.
+partner's, SFBG fills silent segments, and TCR blends segment boundaries. In this
+release SFBG is optional (`SFBG=1`).
 
 ## Installation
 
@@ -98,7 +99,7 @@ conda create -n video python=3.10.20 && conda activate video && pip install -r r
 ```
 
 Install a `torch` wheel matching your CUDA version rather than taking the pin
-literally. `ffmpeg` must be on the path. Third-party checkouts (Hallo2, Arc2Face, XTTS-v2) are not pip
+literally. `ffmpeg` must be on the path. Third-party checkouts (Hallo2, Arc2Face) are not pip
 dependencies; see [`DOCS.md`](DOCS.md#third-party-components).
 
 ## Quick start
@@ -114,9 +115,11 @@ bash scripts/x1_gen_core.sh "Two friends catching up over coffee." out_dir 0
 
 `x1_gen_core.sh` chains stages 1 to 5 and takes every machine-specific location
 from an environment variable. Each track is cut to `CLIP_SECS` seconds (default 10);
-set a larger value for the full dialogue. Stage 6 joins the two sides:
+set a larger value for the full dialogue. Stage 6 joins the two sides and runs in the
+`video` environment. Insightface needs its `antelopev2` model under this folder:
 
 ```bash
+export INSIGHTFACE_ROOT=$HOME/.insightface
 python scripts/x1_compose.py --out out_dir --insightface-root "$INSIGHTFACE_ROOT"
 ```
 
@@ -126,10 +129,10 @@ otherwise a stage 4 dependency. Set `CHAT_VOICE_I` and `CHAT_VOICE_J` to your ow
 references to avoid this.
 
 This path reads identity frames from HDTF, a licensed corpus that is not
-redistributed here. Without it, run stage 3 as
-`python scripts/x1_faces.py --script out_dir/script.json --out out_dir` with no
-`--hdtf-dir`, which is the paper's generated-descriptor path. It needs
-`ARC2FACE_REPO` and `SD15_PATH` to point at those checkouts.
+redistributed here. To generate the faces from the identity descriptors
+instead, which is the paper's path, leave `CHAT_HDTF_DIR` unset and keep no
+`hdtf/clips_extracted` folder under `CHAT_ASSETS`. It needs `ARC2FACE_REPO` and `SD15_PATH`
+to point at those checkouts.
 
 ## Released weights
 
@@ -162,8 +165,8 @@ The evaluation protocol reads identity frames from HDTF, which contains real,
 identifiable people. HDTF is licensed and is not redistributed here. No
 dataset clip, frame or recording is included; the faces on the film cover were
 generated from HDTF identities. For the
-paper's own synthetic-identity path, run `x1_faces.py --script` without
-`--hdtf-dir`.
+paper's own synthetic-identity path, run without an HDTF folder, as described in
+[Quick start](#quick-start).
 
 CHAT-AVD-50k is being prepared for release, pending compliance and ethics review.
 

@@ -150,12 +150,15 @@ class PairedWindows(torch.utils.data.Dataset):
             a_path, b_path = b_path, a_path
         me, other = self._load(a_path), self._load(b_path)
         x0, start = self._window(me, self.frames)
-        # partner window aligned by PROPORTIONAL position in the timeline, not a
-        # clamped absolute index -- the old `max(0, start - frames)` silently
-        # clamped to other's length when the two sides' clip lengths differ,
-        # anti-aligning x0 (late in me) against partner (forced to other's start).
-        frac = start / max(1, me.shape[0] - self.frames)
-        p_target = frac * max(1, other.shape[0] - self.partner_frames)
+        if abs(me.shape[0] - other.shape[0]) <= self.frames:
+            # The two sides run in sync: centre the partner window on the target, as
+            # x1_refine.py does (previous, current and next segment).
+            p_target = start - (self.partner_frames - self.frames) // 2
+        else:
+            # Different lengths: align by relative position, because an absolute index
+            # would be clamped to the end of the shorter side.
+            frac = start / max(1, me.shape[0] - self.frames)
+            p_target = frac * max(1, other.shape[0] - self.partner_frames)
         p_start = max(0, min(int(round(p_target)), other.shape[0] - self.partner_frames))
         partner, _ = self._window(other, self.partner_frames, start=p_start)
         sigma = self.rng.uniform(*self.corrupt)
@@ -279,7 +282,7 @@ def main() -> None:
     ap.add_argument("--num-workers", type=int, default=2, help="dataloader workers (bump on NFS to hide latent-load latency)")
     ap.add_argument("--qk-norm", action="store_true",
                     help="build the model with QK-normalised conditioning cross-attention "
-                         "(bounds attention logits; needed to resume the released RFBG weight)")
+                         "(bounds attention logits); --resume takes this setting from the checkpoint")
     ap.add_argument("--contrast-weight", type=float, default=0.0,
                     help="--paired only: weight of the partner-discrimination hinge (0=off). Forces "
                          "the model to use the partner: correct partner must beat a wrong partner by "
@@ -320,8 +323,12 @@ def main() -> None:
                                      num_workers=args.num_workers, drop_last=True, persistent_workers=args.num_workers > 0,
                                      worker_init_fn=own_random_numbers)
 
-    cfg = RFBGConfig(qk_norm=args.qk_norm)
-    if args.tiny:
+    resume_cfg = None
+    if args.resume:
+        resume_cfg = torch.load(args.resume, map_location="cpu", weights_only=True).get("cfg")
+    # a resumed run keeps the architecture that the checkpoint stores
+    cfg = RFBGConfig(**resume_cfg) if resume_cfg else RFBGConfig(qk_norm=args.qk_norm)
+    if args.tiny and not resume_cfg:
         cfg = RFBGConfig(embed_dim=32, cond_dim=16, num_layers=2, num_timesteps=8, mlp_ratio=2,
                          qk_norm=args.qk_norm)
     # capacity overrides; the defaults reproduce the released 1.7M model

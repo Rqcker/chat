@@ -2,6 +2,28 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## v1.1.2 (2026-12-28)
+
+The released weights are unchanged.
+
+Added
+
+- `DOCS.md`: training commands and data layout, what can be retrained, the sound-environment step, and the size of the evaluation set next to the paper's.
+- `X1_TEXT_ARGS` for `x1_gen_core.sh`: extra arguments for stage 1, such as another language model.
+
+Changed
+
+- `x1_gen_core.sh` generates the faces from the identity descriptors when no HDTF folder is set or found.
+- `train_rfbg.py --paired` centres the partner window on the target segment, as `x1_refine.py` does, when the two clips are equally long to within one segment.
+- `encode_hdtf_latents.py --preserve-tree` encodes all clips by default, so that pairs stay complete, and warns about video that is not square.
+
+Fixed
+
+- `x1_compose.py` finds the videos of a run with `SFBG=1`.
+- `train_rfbg.py --resume` reads the architecture from the checkpoint.
+- `lse_video.py` works with SyncNet checkouts whose constructor takes no device.
+- The requirement files list the packages that Hallo2, insightface and the metric scripts import.
+
 ## v1.1.1 (2026-12-28)
 
 The released weights are unchanged.
@@ -18,7 +40,6 @@ Changed
 - `x1_refine.py` and `silence_stability.py` count short back-channels as speech.
 - `x1_video.py` removes the segments of an earlier run before it starts.
 - `fid_paired_gt.py build` asks for a verified manifest, or `--allow-unverified`.
-
 - `x1_faces.py --hdtf-dir` draws the two people of a dyad from two different HDTF speakers. Some seeds therefore give another second person.
 - `lse_video.py --speech-only` marks a side without speech with `NO_SPEECH = 1`, and stops when the GPU runs out of memory instead of leaving segments out.
 - `fid_paired_gt.py manifest` stops with a message when no pair is found.
@@ -32,7 +53,7 @@ The released weights are unchanged, and the new options are off by default.
 
 Added
 
-- `x1_tts.py --iw-span audio`: a back-channel lasts as long as its own audio instead of 0.5 s.
+- `x1_tts.py --iw-span audio`: silence around a back-channel is trimmed, and its planned span follows its audio instead of a fixed 0.5 s.
 - `x1_refine.py --bf16`: faster RFBG sampling on CUDA. The output is not bit-identical to fp32.
 - `x1_video.py` keeps the full Hallo2 log as `hallo2_{i,j}.full.log`.
 - `fvd_video.py --ref-per-video`: cap on the clips taken from each reference video.

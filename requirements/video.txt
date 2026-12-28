@@ -16,8 +16,17 @@ transformers==4.39.2
 accelerate==0.28.0
 safetensors==0.8.0
 insightface==0.7.3
+onnxruntime-gpu==1.18.0        # insightface and Hallo2
+# imported by Hallo2, which x1_video.py runs in this environment
+audio-separator==0.17.2
+mediapipe==0.10.15             # tested with 0.10.14, which PyPI no longer offers
+icecream==2.1.3
+pydub==0.25.1
+decord==0.6.0
+ffmpeg-python==0.2.0
 # Evaluation and stage 6. The metric scripts run in this environment.
-# scripts/fvd_video.py also needs `cd-fvd`, and insightface needs `onnxruntime-gpu`; neither is pinned.
+cd-fvd==0.1.1                  # fvd_video.py
+python_speech_features==0.6    # SyncNet, for lse_video.py
 moviepy==1.0.3
 pytorch-fid==0.3.0
 speechbrain==1.1.0

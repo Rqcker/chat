@@ -12,6 +12,7 @@ Run in the `video` conda env (needs syncnet weights + python_speech_features):
       [--syncnet-dir <syncnet_python checkout>] [--device cuda]
 """
 import argparse
+import inspect
 import os
 import subprocess
 import sys
@@ -215,7 +216,9 @@ def main():
         cmd += [prepped]
         subprocess.run(cmd, check=True)
 
-        s = SyncNetInstance(device=dev)
+        # some SyncNet checkouts take a device, others always use CUDA
+        takes_device = "device" in inspect.signature(SyncNetInstance.__init__).parameters
+        s = SyncNetInstance(device=dev) if takes_device else SyncNetInstance()
         s.loadParameters(os.path.join(args.syncnet_dir, "data", "syncnet_v2.model"))
 
         # Diagnostic. The paper's MAIN TEXT defines LSE-D only by

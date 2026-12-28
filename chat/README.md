@@ -1,8 +1,8 @@
-# CHAT (paper-aligned reimplementation)
+# CHAT package
 
 Conversational Human Audio-visual Talking Dialogue Generation. This package
-implements the paper's modules directly, with naming and notation kept in step
-with the frozen camera-ready paper. For pipeline usage, weights and
+implements the paper's modules and follows its naming and notation;
+[`DOCS.md`](../DOCS.md) lists the differences. For pipeline usage, weights and
 evaluation, start at the repository [`README.md`](../README.md) and [`DOCS.md`](../DOCS.md).
 
 ## Structure (maps to paper modules)
@@ -31,7 +31,7 @@ export DEEPSEEK_API_KEY=...   # what scripts/x1_text.py defaults to
 
 The variable name is configurable through `llm.api_key_env`. `chat.config` defaults
 to Gemini, matching the paper; `scripts/x1_text.py` defaults to an OpenAI-compatible
-endpoint (DeepSeek), which is what the reproduction runs used. See
+endpoint (DeepSeek). See
 [`DOCS.md`](../DOCS.md).
 
 Load defaults or a custom YAML:
@@ -55,8 +55,8 @@ scripts = generate_dialogue_scripts("Two friends catching up over coffee.", llm,
 scripts[0].save("outputs/dg_1.json")
 ```
 
-`generate_dialogue_scripts` builds each script segment by segment (5-10 turns per
-segment, each conditioned on the previous), and returns `DialogueScript` objects
+`generate_dialogue_scripts` builds scripts of 5-10 turns (default 8). Longer scripts are
+split into segments, each conditioned on the previous one. It returns `DialogueScript` objects
 with paired identity descriptors `ID-txt^i` / `ID-txt^j`.
 
 ## Tests

@@ -27,7 +27,9 @@
 #   CHAT_ASSETS      third-party checkouts/data (default: CHAT_CODE)
 #   CHAT_CONDA_SH    conda profile script       (default: ~/miniconda3/.../conda.sh)
 #   CHAT_HALLO2      Hallo2 checkout            (default: $CHAT_CODE/hallo2)
-#   CHAT_HDTF_DIR    HDTF clips for identities  (default: $CHAT_ASSETS/hdtf/clips_extracted)
+#   CHAT_HDTF_DIR    HDTF clips for identities  (default: $CHAT_ASSETS/hdtf/clips_extracted if it
+#                    exists; otherwise the faces are generated from the identity descriptors)
+#   X1_TEXT_ARGS     extra arguments for x1_text.py, e.g. another language model
 #   ARC2FACE_REPO / SD15_PATH / INSIGHTFACE_ROOT  stage 3 third-party paths
 #   CHAT_SECRETS     file with API keys, sourced if set
 #   RFBG_CKPT / SFBG_CKPT   default to the released weights in checkpoints/
@@ -60,7 +62,8 @@ source "$CONDA_SH"
 
 echo "=========== [1/5] text (chat env) ==========="
 conda activate chat
-python "$CODE/scripts/x1_text.py" --prompt "$PROMPT" --out "$OUT" --turns 8 ${IW_SEED:+--iw-seed "$IW_SEED"}
+python "$CODE/scripts/x1_text.py" --prompt "$PROMPT" --out "$OUT" --turns 8 \
+  ${IW_SEED:+--iw-seed "$IW_SEED"} ${X1_TEXT_ARGS:-}
 
 echo "=========== [2/5] tts (tts env) ==========="
 conda deactivate; conda activate tts
@@ -87,10 +90,18 @@ echo "=========== [3/5] identity portraits (video env) ==========="
 conda deactivate; conda activate video
 export ARC2FACE_REPO="${ARC2FACE_REPO:-$P/arc2face_repo}" SD15_PATH="${SD15_PATH:-$P/sd15}"
 export INSIGHTFACE_ROOT="${INSIGHTFACE_ROOT:-$HOME/.insightface}"
-# --hdtf-dir samples real HDTF frames as the identity portraits. Add --generate (or drop --hdtf-dir) for the paper's
-# descriptor-to-Arc2Face path; see DOCS.md (identity: ID-txt is not the default).
+# With HDTF, the portraits are HDTF frames. Without it, they are generated from the identity
+# descriptors through Arc2Face, the paper's path; see DOCS.md.
+FACE_ARGS=()
+if [ -n "${CHAT_HDTF_DIR:-}" ]; then
+  FACE_ARGS=(--hdtf-dir "$CHAT_HDTF_DIR")
+elif [ -d "$P/hdtf/clips_extracted" ]; then
+  FACE_ARGS=(--hdtf-dir "$P/hdtf/clips_extracted")
+else
+  echo "  no HDTF folder: generating the portraits from the identity descriptors"
+fi
 python "$CODE/scripts/x1_faces.py" --script "$OUT/script.json" --out "$OUT" \
-  --hdtf-dir "${CHAT_HDTF_DIR:-$P/hdtf/clips_extracted}" --seed "$SEED"
+  ${FACE_ARGS[@]+"${FACE_ARGS[@]}"} --seed "$SEED"
 
 echo "=========== truncate per-side tracks to ${CLIP_SECS}s (standard eval-clip length) ==========="
 for s in i j; do
@@ -108,8 +119,7 @@ python "$CODE/scripts/x1_video.py" --out "$OUT" --hallo2 "$HALLO2" --steps 40
 
 echo "=========== [5/5] RFBG+TCR refine (video env, IFBR paper Sec 4.3) ==========="
 if [ "${REFINE:-1}" = "1" ]; then
-  # Released weights ship in checkpoints/; these are the exact files every reported
-  # refined number was produced with.
+  # The released weights ship in checkpoints/.
   RFBG_CKPT="${RFBG_CKPT:-$CODE/checkpoints/rfbg_qknorm_ft_030500.pt}"
   VAE="${CHAT_VAE:-$HALLO2/pretrained_models/sd-vae-ft-mse}"
   SFBG_ARGS=()

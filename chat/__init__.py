@@ -11,4 +11,4 @@ Nothing here hardcodes machine paths or API keys. Configuration is loaded via
 :mod:`chat.config` and secrets come from the environment.
 """
 
-__version__ = "1.1.1"
+__version__ = "1.1.2"
