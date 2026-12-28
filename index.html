@@ -448,18 +448,18 @@
         <caption>User study · 60 participants · 1–5</caption>
         <thead><tr><th scope="col">Method</th><th scope="col">Visual</th><th scope="col">Audio</th><th scope="col">Sync</th><th scope="col">Expr.</th><th scope="col">Interact.</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Hallo3</th><td>4.5</td><td>3.5</td><td>3.9</td><td>3.8</td><td>2.5</td></tr>
-          <tr><th scope="row">SadTalker</th><td>2.5</td><td>3.7</td><td>1.2</td><td>2.0</td><td>1.3</td></tr>
-          <tr><th scope="row">DIM</th><td>3.7</td><td>3.1</td><td>3.4</td><td>2.8</td><td>3.6</td></tr>
+          <tr><th scope="row">Hallo3</th><td class="second">4.5</td><td>3.5</td><td class="second">3.9</td><td>3.8</td><td>2.5</td></tr>
+          <tr><th scope="row">SadTalker</th><td>2.5</td><td class="second">3.7</td><td>1.2</td><td>2.0</td><td>1.3</td></tr>
+          <tr><th scope="row">DIM</th><td>3.7</td><td>3.1</td><td>3.4</td><td>2.8</td><td class="second">3.6</td></tr>
           <tr><th scope="row">EDTalk</th><td>2.2</td><td>3.6</td><td>2.3</td><td>2.8</td><td>2.7</td></tr>
-          <tr><th scope="row">ReactDiff</th><td>4.2</td><td>3.5</td><td>3.8</td><td>4.1</td><td>3.2</td></tr>
+          <tr><th scope="row">ReactDiff</th><td>4.2</td><td>3.5</td><td>3.8</td><td class="second">4.1</td><td>3.2</td></tr>
           <tr class="ours"><th scope="row">CHAT</th><td class="best">4.6</td><td class="best">4.8</td><td class="best">4.6</td><td class="best">4.6</td><td class="best">4.8</td></tr>
         </tbody>
       </table>
     </div>
     <div class="table-card" data-anim="up" data-delay="1">
       <table class="compact">
-        <caption>Ablation</caption>
+        <caption>Ablation (selected variants and metrics)</caption>
         <thead><tr><th scope="col">Variant</th><th scope="col">MCD<i>↓</i></th><th scope="col">Emo-Acc<i>↑</i></th><th scope="col">ViSQOL<i>↑</i></th><th scope="col">FID<i>↓</i></th></tr></thead>
         <tbody>
           <tr><th scope="row">w/o audio refinement</th><td>6.23</td><td>41.2%</td><td>2.97</td><td>21.34</td></tr>
@@ -481,8 +481,8 @@
     </a>
   </figure>
   <p class="caption wide" data-anim="up">
-    Talking-face methods run twice give two unrelated monologues. Reaction methods
-    need a real speaker video as input. CHAT produces the pair as one exchange.
+    Talking-face methods run twice give two faces that do not respond to each other.
+    Reaction methods need a speaker video as input. CHAT produces the pair as one exchange.
   </p>
 </section>
 
@@ -527,7 +527,7 @@
     <p class="kicker" data-anim="up">Poster</p>
     <h2 class="title" data-anim="up" data-delay="1">ECCV 2026.</h2>
     <p class="sub" data-anim="up" data-delay="2">
-      Thursday 10 September 2026, 7:30&ndash;9:30 PDT, ExHall #163.
+      Thursday 10 September 2026, 16:30&ndash;18:30 CEST, ExHall #163.
       <a href="https://eccv.ecva.net/virtual/2026/poster/4941" target="_blank" rel="noopener">Conference page ›</a>
     </p>
   </header>
@@ -605,7 +605,7 @@
     <article class="res-card">
       <h3 class="res-label">Code</h3>
       <p class="res-name">github.com/Rqcker/chat</p>
-      <p class="res-meta">Reference implementation, with the two IFBR weights.</p>
+      <p class="res-meta">Reference implementation, with two IFBR weights trained for this release.</p>
       <div class="res-links">
         <a href="https://github.com/Rqcker/chat" target="_blank" rel="noopener">GitHub</a>
       </div>
@@ -615,11 +615,11 @@
     <article class="res-card">
       <h3 class="res-label">Dataset</h3>
       <p class="res-name">CHAT-AVD-50k</p>
-      <p class="res-meta">Provenance metadata and bias auditing ship with the clips.</p>
+      <p class="res-meta">Will be released with provenance metadata and bias auditing.</p>
       <div class="res-links">
         <a class="is-internal" href="#dataset">What is in it</a>
       </div>
-      <p class="res-state"><span class="res-dot" aria-hidden="true"></span>Released separately</p>
+      <p class="res-state"><span class="res-dot" aria-hidden="true"></span>In preparation, pending compliance and ethics review</p>
     </article>
   </div>
 </section>
@@ -654,7 +654,7 @@
 <footer>
   <div class="foot-in">
     <p>CHAT · ECCV 2026 · <a href="https://junhaosong.com">junhaosong.com</a></p>
-    <p class="dim">Content follows the camera-ready paper. All faces shown are synthesised for research.</p>
+    <p class="dim">Content follows the camera-ready paper. The CHAT-AVD preview faces are synthetic portraits; the film cover uses HDTF identities.</p>
   </div>
 </footer>
 
