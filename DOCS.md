@@ -52,7 +52,7 @@ To run stage 1 with Gemini (in `x1_gen_core.sh`, pass the same options through `
 
 ```bash
 python3 scripts/x1_text.py --prompt "..." --out x1_out \
-    --provider gemini --api-key-env GEMINI_API_KEY --model gemini-2.5-flash \
+    --provider gemini --api-key-env GEMINI_API_KEY --model gemini-3.5-flash-lite \
     --endpoint https://generativelanguage.googleapis.com/v1beta/models
 ```
 
@@ -105,6 +105,7 @@ explicitly: a folder is searched with all its subfolders.
 Generate each dialogue into its own folder, with its own identity seed:
 
 ```bash
+mkdir -p <logs>
 bash scripts/x1_gen_core.sh "<prompt>" <eval_dir>/clip_<n> <seed> > <logs>/clip_<n>.log 2>&1
 ```
 
@@ -134,9 +135,9 @@ to `--ref-per-video` clips (default 3) from each video.
 python3 scripts/fvd_video.py --ref-videos <real_dir> --videos <eval_dir>/clip_*/video_refined_[ij].mp4 [--ref-reframe]
 ```
 
-**LSE-C and LSE-D.** Needs a SyncNet checkout with `data/syncnet_v2.model`. Settings: `--crop s3fd
---crop-scale 1.4 --crop-vbias 0.1429`, `--speech-only`, `--vshift 15`. Leave sides marked
-`NO_SPEECH = 1` out of a speech-only mean.
+**LSE-C and LSE-D.** Needs a SyncNet checkout with the weights that its
+`download_model.sh` fetches. Settings: `--crop s3fd --crop-scale 1.4 --crop-vbias 0.1429`,
+`--speech-only`, `--vshift 15`. Leave sides marked `NO_SPEECH = 1` out of a speech-only mean.
 
 ```bash
 python3 scripts/lse_video.py --video <clip>.mp4 --audio <track>.wav --speech-only \

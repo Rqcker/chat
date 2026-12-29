@@ -32,7 +32,15 @@ The third-party checkouts (Hallo2, Arc2Face, SyncNet, and optionally
 F5-TTS-Emotional-CFG) are not pip dependencies. Clone them from the repositories listed in
 [`DOCS.md`](../DOCS.md#third-party-components) and download their weights as each one
 describes; each carries its own licence. `video.txt` holds the Python
-packages that Hallo2, Arc2Face and SyncNet import here. The XTTS-v2 weights are downloaded by `coqui-tts` after you accept their licence.
+packages that Hallo2, Arc2Face and SyncNet import here. Hallo2 also imports
+`xformers`, which inference does not use. Remove the two import lines from the checkout
+(`CHAT_HALLO2` is its path):
+
+```bash
+sed -i '/^import xformers/d' "$CHAT_HALLO2/hallo/models/motion_module.py"
+```
+
+The XTTS-v2 weights are downloaded by `coqui-tts` after you accept their licence.
 
 ## Tested hardware
 

@@ -16,7 +16,7 @@ transformers==4.39.2
 accelerate==0.28.0
 safetensors==0.8.0
 insightface==0.7.3
-onnxruntime-gpu==1.18.0        # insightface and Hallo2
+onnxruntime-gpu==1.18.0        # insightface and Hallo2; the PyPI wheel needs CUDA 11.8, otherwise it uses the CPU
 # imported by Hallo2, which x1_video.py runs in this environment
 audio-separator==0.17.2
 mediapipe==0.10.15             # tested with 0.10.14, which PyPI no longer offers

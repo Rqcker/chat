@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 from typing import Optional
+from urllib.parse import urlsplit
 
 from .base import LLMClient
 
@@ -49,6 +50,9 @@ class OpenAICompatClient(LLMClient):
             "temperature": params.get("temperature", self.temperature),
             "max_tokens": params.get("max_output_tokens", self.max_output_tokens),
         }
+        if urlsplit(self.endpoint).hostname == "api.deepseek.com":
+            # DeepSeek enables thinking by default. Thinking ignores temperature and uses up max_tokens.
+            body["thinking"] = {"type": "disabled"}
         try:
             resp = requests.post(
                 url, headers=headers, json=body, timeout=params.get("timeout", self.timeout)

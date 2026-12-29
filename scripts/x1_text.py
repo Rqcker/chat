@@ -8,7 +8,7 @@ step measures and back-fills.
 Usage (needs the provider key in the env, e.g. DEEPSEEK_API_KEY):
   python scripts/x1_text.py --prompt "..." --out x1_out \
       [--provider openai_compat --endpoint https://api.deepseek.com \
-       --api-key-env DEEPSEEK_API_KEY --model deepseek-chat --turns 4]
+       --api-key-env DEEPSEEK_API_KEY --model deepseek-flash --turns 4]
 """
 
 import argparse
@@ -37,7 +37,7 @@ def main() -> None:
     ap.add_argument("--provider", default="openai_compat")
     ap.add_argument("--endpoint", default="https://api.deepseek.com")
     ap.add_argument("--api-key-env", default="DEEPSEEK_API_KEY")
-    ap.add_argument("--model", default="deepseek-chat")
+    ap.add_argument("--model", default="deepseek-flash")
     ap.add_argument("--turns", type=int, default=8)  # paper: each conversation 5-10 turns
     ap.add_argument("--iw-seed", type=int, default=None,
                     help="seed of the back-channel draw; set one per dialogue to vary the back-channels "

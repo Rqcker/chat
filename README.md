@@ -44,7 +44,7 @@ Siyang Song<sup>8,&dagger;</sup>
 [![Project Page](https://img.shields.io/badge/Project-Page-1a73e8.svg)](https://junhaosong.com/chat/)
 [![Video](https://img.shields.io/badge/YouTube-Video-ff0000.svg)](https://youtu.be/9C436tP0OEA)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v1.1.2-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.1.2)
+[![Version](https://img.shields.io/badge/release-v1.1.3-0b1a42.svg)](https://github.com/Rqcker/chat/releases/tag/v1.1.3)
 
 </div>
 
@@ -98,7 +98,8 @@ conda create -n video python=3.10.20 && conda activate video && pip install -r r
 
 Install a `torch` wheel matching your CUDA version rather than taking the pin
 literally. `ffmpeg` must be on the path. Third-party checkouts (Hallo2, Arc2Face) are not pip
-dependencies; see [`DOCS.md`](DOCS.md#third-party-components).
+dependencies; see [`DOCS.md`](DOCS.md#third-party-components) and, for one change to Hallo2,
+[`requirements/README.md`](requirements/README.md#pytorch-and-third-party-code).
 
 ## Quick start
 
@@ -125,7 +126,12 @@ python scripts/x1_compose.py --out out_dir --insightface-root "$INSIGHTFACE_ROOT
 - **Faces.** With `CHAT_HDTF_DIR`, portraits are HDTF frames. To generate them from the
   identity descriptors, as in the paper, leave it unset, keep no `hdtf/clips_extracted` folder
   under `CHAT_ASSETS`, and set `ARC2FACE_REPO` and `SD15_PATH` (default: `arc2face_repo` and
-  `sd15` under `CHAT_ASSETS`).
+  `sd15` under `CHAT_ASSETS`). Arc2Face needs its own `arcface.onnx` in place of `glintr100.onnx`:
+  prepare its `models/antelopev2` folder as its README says, and set `INSIGHTFACE_ROOT` to that
+  checkout for `x1_gen_core.sh` only; stage 6 needs `glintr100.onnx`.
+- **Face model.** The `.onnx` files of `antelopev2` belong directly in
+  `$INSIGHTFACE_ROOT/models/antelopev2/`. The download may unpack into a second `antelopev2`
+  folder inside it; move the files up.
 
 ## Released weights
 

@@ -32,7 +32,7 @@ class LLMConfig:
 class TDGConfig:
     """Textual Dialogue Generation settings (paper Sec. 4.1)."""
 
-    model: str = "gemini-2.5-flash"
+    model: str = "gemini-3.5-flash-lite"
     temperature: float = 0.7
     max_output_tokens: int = 4096
     num_scripts: int = 1          # N: number of dialogue scripts to generate
@@ -46,8 +46,8 @@ class TDGConfig:
 class IARConfig:
     """Interactive Audio Refinement settings (paper Sec. 4.2)."""
 
-    model: str = "gemini-2.5-flash"  # LLM_audio
-    temperature: float = 0.3         # low temp for strict structured-JSON refinement
+    model: str = "gemini-3.5-flash-lite"  # LLM_audio
+    temperature: float = 0.3         # lower than for dialogue
     max_output_tokens: int = 4096
     p_inter: float = 0.3             # P_inter: probability of an interactive word
     iw_duration: float = 0.5         # seconds allotted to an interactive word

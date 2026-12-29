@@ -41,13 +41,28 @@ def test_build_llm_openai_compat_provider():
     cfg.llm.provider = "openai_compat"
     cfg.llm.endpoint = "https://api.deepseek.com"
     cfg.llm.api_key_env = "DEEPSEEK_API_KEY"
-    cfg.tdg.model = "deepseek-chat"
+    cfg.tdg.model = "deepseek-flash"
     from chat.llm.openai_compat import OpenAICompatClient
 
     client = build_llm(cfg, role="tdg")
     assert isinstance(client, OpenAICompatClient)
-    assert client.model == "deepseek-chat"
+    assert client.model == "deepseek-flash"
     assert client.endpoint == "https://api.deepseek.com"
+
+
+def test_deepseek_is_asked_not_to_think_and_others_are_left_alone(monkeypatch):
+    import types
+
+    import requests
+
+    from chat.llm.openai_compat import OpenAICompatClient
+
+    sent = []
+    answer = types.SimpleNamespace(status_code=200, json=lambda: {"choices": [{"finish_reason": "stop", "message": {"content": "hi"}}]})
+    monkeypatch.setattr(requests, "post", lambda url, **k: sent.append(k["json"]) or answer)
+    for endpoint in ("https://api.deepseek.com", "https://api.x.ai/v1"):
+        assert OpenAICompatClient("m", api_key="k", endpoint=endpoint).generate("s", "u") == "hi"
+    assert sent[0]["thinking"] == {"type": "disabled"} and "thinking" not in sent[1]
 
 
 def test_openai_compat_extract_text():

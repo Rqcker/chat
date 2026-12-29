@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## v1.1.3 (2026-12-29)
+
+The released weights are unchanged.
+
+Changed
+
+- Stage 1 uses `deepseek-flash` by default, with thinking off. The Gemini default is `gemini-3.5-flash-lite`.
+- `requirements/README.md`: running Hallo2 without `xformers`.
+- `README.md`: folder layout of the face model, and the face model for Arc2Face.
+- `DOCS.md`: SyncNet weights, and the log folder for evaluation.
+
 ## v1.1.2 (2026-12-28)
 
 The released weights are unchanged.
